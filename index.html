@@ -352,6 +352,30 @@ textarea.field{resize:vertical;min-height:84px}
 .maintabs .em{font-size:16px;line-height:1}
 .maintabs .tab-n{font-family:var(--f-body);font-size:11.5px;font-weight:600;letter-spacing:0;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--red-bg);color:var(--red)}
 
+/* Bloc de pendientes (visible en todas las pestañas) */
+.notepad{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.np-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.np-t{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:2px 0;font-family:var(--f-display);font-weight:600;font-size:14px;color:var(--fg)}
+.np-t .n{font-family:var(--f-body);font-size:11.5px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-grid;place-items:center;background:var(--orange-bg);color:var(--orange)}
+.np-t .n.zero{background:var(--grey-bg);color:var(--muted)}
+.np-t .car{transition:transform .15s;color:var(--muted)}
+.notepad.closed .np-t .car{transform:rotate(-90deg)}
+.np-add{display:flex;gap:6px;flex:1 1 260px;min-width:0}
+.np-add .field{padding:6px 10px;font-size:13px}
+.np-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px;max-height:168px;overflow:auto}
+.np-list li{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 2px;border-radius:6px}
+.np-list li:hover{background:var(--bg-2)}
+.np-list input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--green);margin:0}
+.np-list .tx{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.np-list li.done .tx{text-decoration:line-through;color:var(--muted)}
+.np-list .icon-btn.sm{width:26px;height:26px;opacity:.55}
+.np-list li:hover .icon-btn.sm,.np-list .icon-btn.sm:focus-visible{opacity:1}
+.np-foot{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center}
+.notepad.closed .np-list,.notepad.closed .np-foot,.notepad.closed .np-add{display:none}
+/* IBAN */
+.iban-row{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg-2)}
+.iban-row .mono{overflow-wrap:anywhere}
+.iban-sel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-2)}
 /* Deudas */
 .dreason{font-size:12.5px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcov{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -437,6 +461,8 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
 }
 @media (max-width:560px){
   .grid2{grid-template-columns:1fr}
+  .np-list{grid-template-columns:1fr}
+  .np-list .icon-btn.sm{opacity:1}
   .kpi{padding:14px}
   .kpi .val{font-size:22px}
   .actions{width:100%}
@@ -457,6 +483,14 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
     <button type="button" role="tab" id="tab-deudas" aria-controls="view-deudas" aria-selected="false" tabindex="-1" data-main-tab="deudas"><span class="em" aria-hidden="true">💸</span>DEUDAS<span class="tab-n" id="tabDebtN" hidden></span></button>
     <button type="button" role="tab" id="tab-merc" aria-controls="view-merc" aria-selected="false" tabindex="-1" data-main-tab="merc"><span class="em" aria-hidden="true">🔌</span>MERCANCÍA</button>
   </nav>
+  <section class="notepad" id="notepad" aria-label="Pendientes">
+    <div class="np-h">
+      <button type="button" class="np-t" id="npToggle" aria-expanded="true" aria-controls="npList"><svg class="i s car" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span aria-hidden="true">📝</span>Pendientes<span class="n zero" id="npCount">0</span></button>
+      <form class="np-add" id="npForm" autocomplete="off"><label class="sr" for="npInput">Nuevo pendiente</label><input class="field" id="npInput" maxlength="200" placeholder="Apunta algo pendiente…"><button class="btn sm" type="submit" aria-label="Añadir pendiente"><svg class="i s" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir</button></form>
+    </div>
+    <ul class="np-list" id="npList"></ul>
+    <div class="np-foot" id="npFoot" hidden></div>
+  </section>
   <div class="tabview" id="view-vinted" role="tabpanel" aria-labelledby="tab-vinted">
   <header class="top">
     <div class="brand">
@@ -884,7 +918,7 @@ const Store = {
    datos del artefacto (collection/doc, get/set/delete, onSnapshot), así el resto de la app no cambia. */
 const SYNC_CRED = 'controlvinted.sync', SYNC_CACHE = 'controlvinted.sync.cache', SYNC_OFF = 'controlvinted.sync.off';
 const SYNC_ITER = 310000, SYNC_TOMB_MS = 90 * 86400000;
-const SYNC_LOCAL = { 'vinted-control.v1': ['accounts', 'history', 'settings', 'movements'], 'vinted-control.debts.v1': ['debts'], 'vinted-control.mercancia.v1': ['purchases', 'stockSales', 'supplierPayments'] };
+const SYNC_LOCAL = { 'vinted-control.v1': ['accounts', 'history', 'settings', 'movements'], 'vinted-control.debts.v1': ['debts'], 'vinted-control.mercancia.v1': ['purchases', 'stockSales', 'supplierPayments'], 'vinted-control.extras.v1': ['ibans', 'notes'] };
 const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new';
 const Sync = {
   cfg: null, cred: null, aes: null, docs: {}, sha: null, etag: null, ver: 0, saved: 0, saving: false, again: false, timer: 0,
@@ -1656,7 +1690,7 @@ function monthlyData() {
       g.cobrado += amt;
       const extra = Math.max(0, Math.min(amt, -numOr0(m.after && m.after.pending))); // no estaba en el pendiente
       g.nuevo += extra; give(g, m.accountId, extra);
-    }
+    } else if (m.type === 'retirada') g.retirado += amt; // sale de dinero ya contado: no es dinero nuevo
   }
   for (const a of Store.accounts.values()) {
     const k = DATE_RE.test(a.registeredAt || '') ? a.registeredAt.slice(0, 7) : localMonth(a.createdAt);
@@ -1871,6 +1905,7 @@ function cardHtml(a) {
       <button class="qbtn" type="button" data-copy="vintedUser" data-id="${esc(a.id)}" ${a.vintedUser ? '' : 'disabled'} title="Copiar usuario de ${PLAT()}">${small(ICON.copy)}Usuario</button>
       <button class="qbtn" type="button" data-copy="vintedPassword" data-id="${esc(a.id)}" ${hasField(a, 'vintedPassword') ? '' : 'disabled'} title="${Vault.unlocked ? 'Copiar contraseña de ' + PLAT() : 'Desbloquea para copiar la contraseña'}">${small(Vault.unlocked ? ICON.copy : ICON.lock)}Contraseña</button>
       <button class="qbtn" type="button" data-copy="email" data-id="${esc(a.id)}" ${a.email ? '' : 'disabled'} title="Copiar correo">${small(ICON.copy)}Correo</button>
+      <button class="qbtn go" type="button" data-withdraw="${esc(a.id)}" title="Retirar saldo a uno de tus IBAN">${small(ICON.out)}Retirar</button>
       <span class="ring" style="--p:${pct};--rc:${pct === 100 ? 'var(--green)' : 'var(--orange)'}" title="${miss.length ? 'Falta: ' + miss.map(m => String(m[1])).join(', ') : 'Datos completos'}"><span>${done}/${COMPLETE.length}</span></span>
     </div>
   </article>`;
@@ -2120,6 +2155,7 @@ function openForm(id, focusSection) {
         phoneStatus: form.querySelector('input[name="f-mob"]:checked')?.value || 'activo',
         withdrawn, available: (id && Store.accounts.get(id)?.available) || 0, pending, simCost, registeredAt, lastWithdrawalAt, notes: $('#f-notes').value.trim(),
         secret, has, createdAt: editing?.createdAt || now, updatedAt: now,
+        ...(editing?.lastIbanId ? { lastIbanId: editing.lastIbanId } : {}),
       };
       await Store.putAccount(acc);
       if (!editing) Store.addHistory(acc.id, { at: now, kind: 'create', changes: snapshotFields(acc) });
@@ -2184,6 +2220,7 @@ function renderHistory() {
 const MV_KIND = {
   disponible: { label: 'Llegó a mi saldo disponible', short: 'Al saldo disponible', sign: 'Importe recibido', t: 'g' },
   pendiente: { label: 'Añadir al saldo pendiente', short: 'Al saldo pendiente', sign: 'Importe añadido', t: 'o' },
+  retirada: { label: 'Retirada a mi banco', short: 'Retirada', sign: 'Importe retirado', t: 'g' },
 };
 /** Nuevos saldos de un movimiento. Pasar dinero de pendiente a disponible lo resta del pendiente una sola vez. */
 function balanceAfter(a, type, amount) {
@@ -2196,9 +2233,11 @@ function balanceAfter(a, type, amount) {
 function cleanMovement(m) {
   if (!m || typeof m !== 'object' || !ID_RE.test(String(m.id || '')) || !ID_RE.test(String(m.accountId || ''))) return null;
   if (!Object.hasOwn(MV_KIND, m.type) || !Number.isSafeInteger(m.amount) || m.amount <= 0 || m.amount > MAX_CENTS) return null;
-  const bal = b => ({ available: signed(b && b.available), pending: signed(b && b.pending) });
-  return { id: m.id, accountId: m.accountId, at: txt(m.at, 40) || new Date().toISOString(), date: DATE_RE.test(m.date) ? m.date : today(),
+  const bal = b => ({ available: signed(b && b.available), pending: signed(b && b.pending), ...(m.type === 'retirada' ? { withdrawn: signed(b && b.withdrawn) } : {}) });
+  const out = { id: m.id, accountId: m.accountId, at: txt(m.at, 40) || new Date().toISOString(), date: DATE_RE.test(m.date) ? m.date : today(),
     type: m.type, amount: m.amount, before: bal(m.before), after: bal(m.after), negative: !!m.negative, note: txt(m.note, 120) };
+  if (m.type === 'retirada') { out.ibanId = ID_RE.test(String(m.ibanId || '')) ? m.ibanId : ''; out.iban = txt(m.iban, 80); }
+  return out;
 }
 const movementsBlock = a => {
   const list = Store.movementsOf(a.id).sort((x, y) => (y.at || '').localeCompare(x.at || ''));
@@ -2206,11 +2245,11 @@ const movementsBlock = a => {
     ? '<p class="muted" style="margin:0">Todavía no hay movimientos. Regístralos cada vez que te llegue dinero.</p>'
     : `<ul class="timeline mv-list">${list.map(m => `<li>
         <div class="when">${fmtDate(m.date)} · ${esc(MV_KIND[m.type]?.short || 'Movimiento')}</div>
-        <div class="chg"><b class="${m.type === 'disponible' ? 'c-g' : 'c-o'}">+${money(m.amount)}</b>${m.note ? ` · ${esc(m.note)}` : ''}</div>
-        <div class="chg">Disponible ${money(m.before.available)} → <b>${money(m.after.available)}</b> · Pendiente ${money(m.before.pending)} → <b>${money(m.after.pending)}</b></div>
+        <div class="chg">${m.type === 'retirada' ? `<b class="c-g">−${money(m.amount)}</b> a <b>${esc(m.iban || 'IBAN sin indicar')}</b>` : `<b class="${m.type === 'disponible' ? 'c-g' : 'c-o'}">+${money(m.amount)}</b>`}${m.note ? ` · ${esc(m.note)}` : ''}</div>
+        <div class="chg">Disponible ${money(m.before.available)} → <b>${money(m.after.available)}</b> · Pendiente ${money(m.before.pending)} → <b>${money(m.after.pending)}</b>${m.type === 'retirada' && m.after.withdrawn !== undefined ? ` · Retirado ${money(m.before.withdrawn)} → <b>${money(m.after.withdrawn)}</b>` : ''}</div>
         ${m.negative ? '<div class="chg c-r">El pendiente quedó en negativo (confirmado)</div>' : ''}
       </li>`).join('')}</ul>`;
-  return `<div class="d-sec"><div class="row" style="justify-content:space-between;align-items:center"><h4>Movimientos de saldo (${list.length})</h4><button class="btn sm primary" type="button" data-dact="movement">${ICON.plus}Registrar movimiento</button></div>${body}</div>`;
+  return `<div class="d-sec"><div class="row" style="justify-content:space-between;align-items:center"><h4>Movimientos de saldo (${list.length})</h4><div class="row" style="gap:6px"><button class="btn sm" type="button" data-dact="withdraw">${small(ICON.out)}Retirar</button><button class="btn sm primary" type="button" data-dact="movement">${ICON.plus}Registrar movimiento</button></div></div>${body}</div>`;
 };
 function openMovement(accountId) {
   if (!Store.accounts.get(accountId)) return;
@@ -2404,6 +2443,7 @@ $('#layer').addEventListener('click', e => {
   if (act === 'copysecret' && detailSecrets && detailSecrets[f]) copyText(detailSecrets[f], secretLabel(f));
   if (act === 'edit') openForm(id, UI.detailTab === 'accesos' ? 'vinted' : UI.detailTab === 'sim' ? 'sim' : null);
   if (act === 'movement') openMovement(id);
+  if (act === 'withdraw') openWithdraw(id);
   if (act === 'delete') confirmDelete(id);
 });
 
@@ -2688,7 +2728,10 @@ async function buildBackup() {
     if (h.length) history[a.id] = h;
   }
   const { defaultSimCost, vault } = Store.settings;
-  return { app: appId(), format: 3, exportedAt: new Date().toISOString(), settings: { defaultSimCost, vault }, accounts, history, movements: [...Store.movements.values()] };
+  const out = { app: appId(), format: 3, exportedAt: new Date().toISOString(), settings: { defaultSimCost, vault }, accounts, history, movements: [...Store.movements.values()] };
+  // IBAN y pendientes son comunes a todo el panel: van en la copia de VINTED.
+  if (!Store.ns) { out.ibans = [...Extras.items.ibans.values()]; out.notes = [...Extras.items.notes.values()]; }
+  return out;
 }
 function cleanAccount(a, now) {
   const pick = (map, v, dflt) => Object.hasOwn(map, v) ? v : dflt;
@@ -2704,6 +2747,7 @@ function cleanAccount(a, now) {
     notes: txt(a.notes, 2000), secret,
     has: Object.fromEntries(Object.keys(SECRET).map(k => [k, !!(secret && a.has && a.has[k])])),
     createdAt: txt(a.createdAt, 40) || now, updatedAt: txt(a.updatedAt, 40) || now,
+    ...(ID_RE.test(String(a.lastIbanId || '')) ? { lastIbanId: a.lastIbanId } : {}),
   };
 }
 const validVault = v => !!v && typeof v.salt === 'string' && typeof v.iter === 'number' && !!v.check && typeof v.check.iv === 'string' && typeof v.check.ct === 'string';
@@ -2773,6 +2817,7 @@ function readBackup(file) {
       <div class="modal-b">
         <p style="margin:0">Se restaurarán <b>${valid.length}</b> ${valid.length === 1 ? 'cuenta' : 'cuentas'} de la copia del ${esc(fmtDateTime(data.exportedAt))}. Las cuentas con el mismo identificador se sustituyen y las demás no se borran.</p>
         ${movs.length ? `<p style="margin:0">Movimientos de saldo en la copia: <b>${movs.length}</b>. Los que ya existan no se modifican.</p>` : ''}
+        ${!Store.ns && (Array.isArray(data.ibans) && data.ibans.length || Array.isArray(data.notes) && data.notes.length) ? `<p style="margin:0">También trae ${(data.ibans || []).length} IBAN y ${(data.notes || []).length} pendientes. Los que ya tienes no se tocan.</p>` : ''}
         ${skipped ? `<div class="alert o"><p>${skipped} ${skipped === 1 ? 'fila no es válida y se omitirá' : 'filas no son válidas y se omitirán'}.</p></div>` : ''}
         ${sameKey ? '' : `<div class="alert r">${ICON.lock}<p>La copia usa otra clave maestra. Las cuentas que no estén en la copia dejarán de poder descifrar sus contraseñas.</p></div>`}
       </div>
@@ -2805,6 +2850,10 @@ async function applyBackup(data, valid, btn) {
       if (Array.isArray(ev) && ev.length) await Store.putHistory(a.id, ev.slice(0, 300));
     }
     for (const m of (Array.isArray(data.movements) ? data.movements : []).map(cleanMovement).filter(Boolean)) await Store.addMovement(m);
+    if (!Store.ns) {
+      for (const x of (Array.isArray(data.ibans) ? data.ibans : []).map(cleanIban).filter(Boolean)) if (!Extras.items.ibans.has(x.id)) await Extras.put('ibans', x);
+      for (const x of (Array.isArray(data.notes) ? data.notes : []).map(cleanNote).filter(Boolean)) if (!Extras.items.notes.has(x.id)) await Extras.put('notes', x);
+    }
     if (Vault.meta()?.salt !== prevSalt) Vault.lock();
     closeLayer();
     toast(`${done} ${done === 1 ? 'cuenta restaurada' : 'cuentas restauradas'}`);
@@ -2848,6 +2897,8 @@ $('#listArea').addEventListener('click', e => {
   if (s) { const k = s.dataset.sort; if (UI.sortBy === k) UI.sortDir = UI.sortDir === 'asc' ? 'desc' : 'asc'; else { UI.sortBy = k; UI.sortDir = k === 'name' ? 'asc' : 'desc'; } saveUi(); changed(); return; }
   const cp = e.target.closest('[data-copy]');
   if (cp) { quickCopy(cp.dataset.id, cp.dataset.copy); return; }
+  const wd = e.target.closest('[data-withdraw]');
+  if (wd) { openWithdraw(wd.dataset.withdraw, true); return; }
   const b = e.target.closest('[data-act]');
   if (b) {
     const act = b.dataset.act, id = b.dataset.id;
@@ -4076,8 +4127,358 @@ $('#mArea').addEventListener('keydown', e => {
 });
 renderMercKpis(); renderMercFilters();
 
+/* ==========================================================================
+   COMUNES — IBAN guardados y bloc de pendientes. Son de todo el panel (no de
+   VINTED ni de WALLAPOP): colecciones «ibans» y «notes», o la clave local
+   «vinted-control.extras.v1». Se sincronizan con el resto de datos cifrados.
+   ========================================================================== */
+const EXTRA_KEY = 'vinted-control.extras.v1';
+const ECOLS = ['ibans', 'notes'];
+let xraf = 0;
+function extrasChanged() {
+  if (xraf) return;
+  xraf = requestAnimationFrame(() => { xraf = 0; renderNotes(); document.dispatchEvent(new Event('ibanschange')); });
+}
+const Extras = {
+  mode: 'loading', db: null, local: null,
+  items: { ibans: new Map(), notes: new Map() },
+  async init() {
+    if (Store.mode === 'db' && Store.db && await this.tryDb(Store.db)) return;
+    this.useLocal();
+  },
+  tryDb(db) {
+    return new Promise(resolve => {
+      let waiting = ECOLS.length, failed = false;
+      try {
+        for (const col of ECOLS) {
+          let first = true;
+          db.collection(col).onSnapshot(snap => {
+            this.mode = 'db'; this.db = db;
+            this.items[col] = new Map(snap.docs.map(d => [d.id, { ...d.data(), id: d.id }]));
+            if (first) { first = false; if (--waiting === 0 && !failed) resolve(true); }
+            extrasChanged();
+          }, err => {
+            if (first) { first = false; if (!failed) { failed = true; resolve(false); } return; }
+            toast(err && err.code === 'revoked' ? 'Se ha perdido el acceso a los datos.' : 'Se ha perdido la sincronización de los pendientes. Recarga la página.', true);
+          });
+        }
+      } catch { resolve(false); }
+    });
+  },
+  useLocal() {
+    this.mode = 'local';
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(EXTRA_KEY) || 'null'); } catch { data = null; }
+    this.local = data && typeof data === 'object' ? data : {};
+    for (const col of ECOLS) {
+      const src = this.local[col] && typeof this.local[col] === 'object' ? this.local[col] : {};
+      this.local[col] = src;
+      this.items[col] = new Map(Object.entries(src).map(([id, d]) => [id, { ...d, id }]));
+    }
+    extrasChanged();
+  },
+  persist() {
+    try { localStorage.setItem(EXTRA_KEY, JSON.stringify(this.local)); return true; }
+    catch { toast('Este navegador no permite guardar datos.', true); return false; }
+  },
+  async put(col, rec) {
+    if (this.mode === 'loading') throw new Error('Todavía se están cargando tus datos. Inténtalo en unos segundos.');
+    const { id, ...data } = rec;
+    if (this.mode === 'db') {
+      const prev = this.items[col].get(id);
+      this.items[col].set(id, rec); extrasChanged();
+      try { await this.db.collection(col).doc(id).set(data); }
+      catch (e) { if (prev) this.items[col].set(id, prev); else this.items[col].delete(id); extrasChanged(); throw e; }
+    } else {
+      this.local[col][id] = data; this.items[col].set(id, rec); this.persist(); extrasChanged();
+    }
+  },
+  async remove(col, id) {
+    if (this.mode === 'db') {
+      const prev = this.items[col].get(id);
+      this.items[col].delete(id); extrasChanged();
+      try { await this.db.collection(col).doc(id).delete(); }
+      catch (e) { if (prev) this.items[col].set(id, prev); extrasChanged(); throw e; }
+    } else {
+      delete this.local[col][id]; this.items[col].delete(id); this.persist(); extrasChanged();
+    }
+  },
+};
+
+/* ---------- IBAN ---------- */
+const ibanNorm = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function ibanValid(v) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)) return false;
+  if (v.startsWith('ES') && v.length !== 24) return false;
+  let m = 0;
+  for (const ch of v.slice(4) + v.slice(0, 4)) {
+    const n = ch >= 'A' ? String(ch.charCodeAt(0) - 55) : ch;
+    for (const d of n) m = (m * 10 + Number(d)) % 97;
+  }
+  return m === 1;
+}
+const ibanGroup = v => String(v || '').replace(/(.{4})(?=.)/g, '$1 ');
+const ibanMask = v => v ? `${String(v).slice(0, 4)} ···· ${String(v).slice(-4)}` : '';
+const ibanLabel = x => x ? `${x.alias || 'IBAN'} · ${ibanMask(x.iban)}` : '';
+const ibanList = () => [...Extras.items.ibans.values()].sort((a, b) => (a.alias || '').localeCompare(b.alias || '', 'es'));
+function cleanIban(x) {
+  if (!x || typeof x !== 'object' || !ID_RE.test(String(x.id || ''))) return null;
+  const iban = ibanNorm(x.iban); if (!ibanValid(iban)) return null;
+  const now = new Date().toISOString();
+  return { id: x.id, alias: txt(x.alias, 40).trim() || 'IBAN', iban, holder: txt(x.holder, 80).trim(), createdAt: txt(x.createdAt, 40) || now, updatedAt: txt(x.updatedAt, 40) || now };
+}
+function cleanNote(x) {
+  if (!x || typeof x !== 'object' || !ID_RE.test(String(x.id || ''))) return null;
+  const text = txt(x.text, 200).trim(); if (!text) return null;
+  const now = new Date().toISOString();
+  return { id: x.id, text, done: !!x.done, createdAt: txt(x.createdAt, 40) || now, doneAt: txt(x.doneAt, 40), updatedAt: txt(x.updatedAt, 40) || now };
+}
+/** Campos para dar de alta un IBAN (en la retirada o en «Mis IBAN»). */
+const ibanFields = p => `
+  <div class="grid2">
+    <div class="fg"><label for="${p}-alias">Nombre para reconocerlo</label><input class="field" id="${p}-alias" maxlength="40" placeholder="BBVA, Revolut, cuenta de mamá…" autocomplete="off"><span class="err"></span></div>
+    <div class="fg"><label for="${p}-holder">Titular <span class="muted">(opcional)</span></label><input class="field" id="${p}-holder" maxlength="80" autocomplete="off"><span class="err"></span></div>
+    <div class="fg full"><label for="${p}-iban">IBAN</label><input class="field mono" id="${p}-iban" maxlength="42" placeholder="ES00 0000 0000 0000 0000 0000" autocomplete="off" spellcheck="false" autocapitalize="characters"><span class="err"></span></div>
+  </div>`;
+/** Lee y valida los campos de alta. Devuelve el IBAN nuevo o null (y marca el error). */
+function readIbanFields(root, p) {
+  const q = s => $(s, root);
+  const aliasEl = q(`#${p}-alias`), ibanEl = q(`#${p}-iban`);
+  const setErr = (el, m) => { const fg = el.closest('.fg'); fg.classList.toggle('bad', !!m); fg.querySelector('.err').textContent = m || ''; };
+  setErr(aliasEl, ''); setErr(ibanEl, '');
+  const iban = ibanNorm(ibanEl.value), alias = aliasEl.value.trim().replace(/\s+/g, ' ');
+  let ok = true;
+  if (!iban) { setErr(ibanEl, 'Escribe el IBAN.'); ok = false; }
+  else if (!ibanValid(iban)) { setErr(ibanEl, 'Ese IBAN no es correcto. Revisa que no falte ni sobre ningún número.'); ok = false; }
+  else if (ibanList().some(x => x.iban === iban)) { setErr(ibanEl, `Ya lo tienes guardado como «${ibanList().find(x => x.iban === iban).alias}».`); ok = false; }
+  if (!alias) { setErr(aliasEl, 'Ponle un nombre, por ejemplo el banco.'); ok = false; }
+  if (!ok) { (root.querySelector('.fg.bad .field') || ibanEl).focus(); return null; }
+  const now = new Date().toISOString();
+  return { id: rid('ib'), alias, iban, holder: q(`#${p}-holder`).value.trim(), createdAt: now, updatedAt: now };
+}
+
+/* ---------- Mis IBAN ---------- */
+function openIbans(back) {
+  const root = openLayer(`<div class="modal narrow" role="dialog" aria-labelledby="ibT">
+    <div class="modal-h"><h2 id="ibT">Mis IBAN</h2><button class="icon-btn sm" type="button" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="modal-b">
+      <p class="muted" style="margin:0">Guárdalos una vez y elígelos en el desplegable al retirar. Valen para VINTED y WALLAPOP y se sincronizan cifrados con tus dispositivos.</p>
+      <div id="ibListBox" style="display:flex;flex-direction:column;gap:8px"></div>
+      <details id="ibAdd"><summary class="btn sm" style="width:max-content">${ICON.plus}Añadir IBAN</summary>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${ibanFields('ibn')}
+          <div class="row" style="justify-content:flex-end"><button class="btn primary sm" type="button" data-ib="save">Guardar IBAN</button></div></div>
+      </details>
+    </div>
+    <div class="modal-f"><button class="btn primary" type="button" data-close>Listo</button></div></div>`,
+    { onClose: () => { document.removeEventListener('ibanschange', paint); if (back) back(); } });
+  const paint = () => {
+    const box = $('#ibListBox', root); if (!box) return;
+    const list = ibanList();
+    box.innerHTML = list.length ? list.map(x => `<div class="iban-row"><div style="min-width:0"><b>${esc(x.alias)}</b>${x.holder ? ` <span class="muted">· ${esc(x.holder)}</span>` : ''}<div class="mono muted">${esc(ibanGroup(x.iban))}</div></div>
+      <div class="row" style="gap:2px;flex:none"><button class="icon-btn sm" type="button" data-ib="copy" data-id="${esc(x.id)}" aria-label="Copiar IBAN ${esc(x.alias)}" title="Copiar">${ICON.copy}</button><button class="icon-btn sm del" type="button" data-ib="del" data-id="${esc(x.id)}" aria-label="Borrar IBAN ${esc(x.alias)}" title="Borrar">${ICON.trash}</button></div></div>`).join('')
+      : '<p class="muted" style="margin:0">Todavía no has guardado ningún IBAN.</p>';
+    if (!list.length) $('#ibAdd', root).open = true;
+  };
+  document.addEventListener('ibanschange', paint);
+  paint();
+  let busy = false;
+  root.addEventListener('click', async e => {
+    if (e.target.closest('[data-close]')) return closeLayer();
+    const b = e.target.closest('[data-ib]'); if (!b || busy) return;
+    const x = Extras.items.ibans.get(b.dataset.id);
+    if (b.dataset.ib === 'copy' && x) return copyText(x.iban, 'IBAN');
+    if (b.dataset.ib === 'del' && x) {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.style.color = 'var(--red)'; b.title = 'Pulsa otra vez para borrar'; toast(`Pulsa otra vez la papelera para borrar «${x.alias}». Las retiradas ya hechas lo siguen mostrando.`); return; }
+      busy = true;
+      try { await Extras.remove('ibans', x.id); toast('IBAN borrado'); } catch (err) { toast(errMsg(err), true); }
+      busy = false; return;
+    }
+    if (b.dataset.ib === 'save') {
+      const rec = readIbanFields(root, 'ibn'); if (!rec) return;
+      busy = true; b.disabled = true;
+      try { await Extras.put('ibans', rec); ['alias', 'holder', 'iban'].forEach(f => { $(`#ibn-${f}`, root).value = ''; }); $('#ibAdd', root).open = false; toast(`IBAN «${rec.alias}» guardado`); }
+      catch (err) { toast(errMsg(err), true); }
+      busy = false; b.disabled = false;
+    }
+  });
+}
+
+/* ---------- Retirar saldo a un IBAN ----------
+   Sale primero del saldo disponible y, si no llega, del pendiente (dinero que aún no habías pasado al disponible).
+   Queda como movimiento inmutable «retirada» con el IBAN elegido. */
+function withdrawAfter(a, amount) {
+  const before = { available: a.available || 0, pending: a.pending || 0, withdrawn: a.withdrawn || 0 };
+  const fromAvail = Math.min(amount, Math.max(0, before.available)), fromPend = amount - fromAvail;
+  const after = { available: before.available - fromAvail, pending: before.pending - fromPend, withdrawn: before.withdrawn + amount };
+  return { before, after, fromAvail, fromPend, negative: after.pending < 0 && fromPend > 0 };
+}
+function openWithdraw(accountId, fromList) {
+  const a0 = Store.accounts.get(accountId); if (!a0) return;
+  const mid = rid('mv');
+  let seen = { available: a0.available || 0, pending: a0.pending || 0, withdrawn: a0.withdrawn || 0 }, busy = false, switching = false;
+  const LAST = 'vinted-control.lastIban';
+  let lastGlobal = ''; try { lastGlobal = localStorage.getItem(LAST) || ''; } catch {}
+  const pre = [a0.lastIbanId, lastGlobal].find(id => id && Extras.items.ibans.has(id)) || (ibanList()[0] || {}).id || '';
+  const root = openLayer(`<form class="modal narrow" id="wdForm" novalidate aria-labelledby="wdT">
+    <div class="modal-h"><h2 id="wdT">Retirar saldo · ${esc(a0.name)}</h2><button class="icon-btn sm" type="button" data-close aria-label="Cerrar">${ICON.x}</button></div>
+    <div class="modal-b">
+      <div class="fg"><label for="wd-iban">¿A qué IBAN?</label><select class="field" id="wd-iban"></select>
+        <div class="iban-sel" id="wd-iban-info"></div></div>
+      <div id="wd-new" hidden style="display:flex;flex-direction:column;gap:10px">${ibanFields('wdn')}<p class="muted" style="margin:0;font-size:12.5px">Se guardará en «Mis IBAN» para elegirlo la próxima vez.</p></div>
+      <div class="grid2">
+        <div class="fg"><label for="wd-amount">Importe a retirar</label><div class="money-in"><input class="field" id="wd-amount" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${seen.available > 0 ? moneyPlain(seen.available) : ''}"><span>€</span></div><span class="err"></span></div>
+        <div class="fg"><label for="wd-date">Fecha</label><input class="field" type="date" id="wd-date" value="${today()}"></div>
+        <div class="fg full"><label for="wd-note">Nota <span class="muted">(opcional)</span></label><input class="field" id="wd-note" maxlength="120" autocomplete="off"></div>
+      </div>
+      <dl class="kv" id="wd-prev"></dl>
+      <div class="alert o" id="wd-split" hidden><p></p></div>
+      <div class="alert r" id="wd-neg" hidden><p></p></div>
+      <label class="check" id="wd-negc" hidden><input type="checkbox" id="wd-negok"><span>Entiendo que el saldo pendiente quedará en negativo.</span></label>
+      <div class="alert r" id="wd-stale" hidden><p>El saldo ha cambiado mientras revisabas. Revisa la vista previa actualizada y confirma de nuevo.</p></div>
+    </div>
+    <div class="modal-f"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" id="wd-ok" disabled>Confirmar retirada</button></div></form>`,
+    { onClose: () => { document.removeEventListener('ibanschange', fillSelect); if (!fromList && !switching) openDetail(accountId); } });
+  const form = $('#wdForm', root), q = s => $(s, form);
+  const fillSelect = () => {
+    const sel = q('#wd-iban'); if (!sel) return;
+    const cur = sel.value || pre, list = ibanList();
+    sel.innerHTML = list.map(x => `<option value="${esc(x.id)}">${esc(ibanLabel(x))}</option>`).join('')
+      + `<option value="__new">＋ Añadir un IBAN nuevo…</option><option value="__none">Sin indicar</option>`;
+    sel.value = list.some(x => x.id === cur) || cur === '__none' || cur === '__new' ? cur : (list[0] ? list[0].id : '__new');
+    render();
+  };
+  const render = () => {
+    const ib = q('#wd-iban').value, x = Extras.items.ibans.get(ib);
+    q('#wd-new').hidden = ib !== '__new';
+    q('#wd-iban-info').innerHTML = x ? `<span class="mono">${esc(ibanGroup(x.iban))}</span><button class="icon-btn sm" type="button" data-wd="copy" aria-label="Copiar IBAN" title="Copiar IBAN">${small(ICON.copy)}</button><button class="link-btn" type="button" data-wd="manage">Mis IBAN</button>`
+      : `<button class="link-btn" type="button" data-wd="manage">Mis IBAN</button>`;
+    const raw = parseMoney(q('#wd-amount').value), valid = raw !== null && raw > 0;
+    const r = withdrawAfter(seen, valid ? raw : 0), neg = valid && r.negative;
+    q('#wd-prev').innerHTML = `
+      <dt>Saldo disponible</dt><dd class="num">${money(r.before.available)} → <b>${money(r.after.available)}</b></dd>
+      ${r.fromPend ? `<dt>Saldo pendiente</dt><dd class="num">${money(r.before.pending)} → <b class="${neg ? 'c-r' : ''}">${money(r.after.pending)}</b></dd>` : ''}
+      <dt>Saldo retirado</dt><dd class="num">${money(r.before.withdrawn)} → <b class="c-g">${money(r.after.withdrawn)}</b></dd>`;
+    q('#wd-split').hidden = !(valid && r.fromPend > 0);
+    if (valid && r.fromPend > 0) q('#wd-split p').textContent = r.fromAvail ? `${money(r.fromAvail)} salen del disponible y ${money(r.fromPend)} del pendiente, porque el disponible no llega.` : `El disponible está a 0, así que los ${money(r.fromPend)} salen del saldo pendiente.`;
+    q('#wd-neg').hidden = !neg;
+    if (neg) q('#wd-neg p').textContent = `El saldo pendiente quedaría en ${money(r.after.pending)}, por debajo de cero. Si es correcto, confírmalo abajo.`;
+    q('#wd-negc').hidden = !neg;
+    if (!neg) q('#wd-negok').checked = false;
+    q('#wd-ok').disabled = !valid || (neg && !q('#wd-negok').checked);
+    const bad = raw === null || (raw === 0 && q('#wd-amount').value.trim() !== '');
+    q('#wd-amount').closest('.fg').classList.toggle('bad', bad);
+    q('#wd-amount').closest('.fg').querySelector('.err').textContent = raw === null ? 'Importe no válido. Ej.: 15,00' : bad ? 'El importe debe ser mayor que 0' : '';
+  };
+  document.addEventListener('ibanschange', fillSelect);
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) return closeLayer();
+    const b = e.target.closest('[data-wd]'); if (!b) return;
+    const x = Extras.items.ibans.get(q('#wd-iban').value);
+    if (b.dataset.wd === 'copy' && x) copyText(x.iban, 'IBAN');
+    if (b.dataset.wd === 'manage') { switching = true; openIbans(() => openWithdraw(accountId, fromList)); }
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = Store.accounts.get(accountId);
+    if (busy || !a) return;
+    if (Store.movements.has(mid)) return closeLayer();
+    const raw = parseMoney(q('#wd-amount').value);
+    if (!(raw > 0)) { q('#wd-amount').focus(); return; }
+    let ib = q('#wd-iban').value, newIban = null;
+    if (ib === '__new') { newIban = readIbanFields(form, 'wdn'); if (!newIban) return; }
+    const cur = { available: a.available || 0, pending: a.pending || 0, withdrawn: a.withdrawn || 0 };
+    if (cur.available !== seen.available || cur.pending !== seen.pending || cur.withdrawn !== seen.withdrawn) {
+      seen = cur; render(); q('#wd-stale').hidden = false; return;
+    }
+    const r = withdrawAfter(a, raw);
+    if (r.negative && !q('#wd-negok').checked) return q('#wd-negok').focus();
+    busy = true;
+    const btn = q('#wd-ok'); btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      if (newIban) { await Extras.put('ibans', newIban); ib = newIban.id; q('#wd-new').hidden = true; }
+      const x = Extras.items.ibans.get(ib) || null;
+      const now = new Date().toISOString(), date = DATE_RE.test(q('#wd-date').value) ? q('#wd-date').value : today();
+      const rec = { id: mid, accountId, at: now, date, type: 'retirada', amount: raw, before: r.before, after: r.after, negative: r.negative,
+        note: q('#wd-note').value.trim(), ibanId: x ? x.id : '', iban: x ? ibanLabel(x) : '' };
+      const lastW = !a.lastWithdrawalAt || date > a.lastWithdrawalAt ? date : a.lastWithdrawalAt;
+      await Store.addMovement(rec);
+      const upd = { ...a, available: r.after.available, pending: r.after.pending, withdrawn: r.after.withdrawn, lastWithdrawalAt: lastW, updatedAt: now };
+      if (x) upd.lastIbanId = x.id;
+      try { await Store.putAccount(upd); }
+      catch (err) { await Store.removeMovement(mid).catch(() => {}); throw err; }
+      if (x) { try { localStorage.setItem(LAST, x.id); } catch {} }
+      const changes = [{ f: 'available', from: r.before.available, to: r.after.available }, { f: 'withdrawn', from: r.before.withdrawn, to: r.after.withdrawn }];
+      if (r.fromPend) changes.push({ f: 'pending', from: r.before.pending, to: r.after.pending });
+      if (lastW !== (a.lastWithdrawalAt || '')) changes.push({ f: 'lastWithdrawalAt', from: a.lastWithdrawalAt || '', to: lastW });
+      Store.addHistory(a.id, { at: now, kind: 'saldo', changes });
+      closeLayer();
+      toast(`${money(raw)} retirados${x ? ' a ' + x.alias : ''}`);
+    } catch (err) { busy = false; btn.disabled = false; btn.textContent = 'Confirmar retirada'; toast(errMsg(err), true); }
+  });
+  fillSelect();
+  (ibanList().length ? q('#wd-amount') : q('#wdn-alias')).focus();
+}
+
+/* ---------- Bloc de pendientes ---------- */
+const NP_OPEN = 'vinted-control.notepad.open';
+function renderNotes() {
+  const list = $('#npList'); if (!list) return;
+  const all = [...Extras.items.notes.values()];
+  const open = all.filter(n => !n.done).sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+  const done = all.filter(n => n.done).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
+  const cnt = $('#npCount'); cnt.textContent = open.length; cnt.classList.toggle('zero', !open.length);
+  cnt.setAttribute('aria-label', `${open.length} sin hacer`);
+  const item = n => `<li class="${n.done ? 'done' : ''}" data-note="${esc(n.id)}"><input type="checkbox" ${n.done ? 'checked' : ''} aria-label="${n.done ? 'Marcar como pendiente' : 'Marcar como hecho'}: ${esc(n.text)}"><span class="tx">${esc(n.text)}</span><button class="icon-btn sm del" type="button" data-np="del" aria-label="Borrar: ${esc(n.text)}" title="Borrar">${small(ICON.x)}</button></li>`;
+  const shown = done.slice(0, 5);
+  list.innerHTML = open.map(item).join('') + shown.map(item).join('')
+    + (!all.length ? `<li class="muted" style="font-size:13px">${Extras.mode === 'loading' ? 'Cargando…' : 'Nada pendiente. Apunta aquí lo que no quieras olvidar.'}</li>` : '');
+  const foot = $('#npFoot');
+  foot.hidden = !done.length;
+  foot.innerHTML = done.length ? `<span>${done.length} ${done.length === 1 ? 'hecha' : 'hechas'}${done.length > shown.length ? ` (se ven las ${shown.length} últimas)` : ''}</span><button class="link-btn" type="button" data-np="clear">Borrar las hechas</button>` : '';
+}
+{
+  const pad = $('#notepad');
+  let isOpen = true; try { isOpen = localStorage.getItem(NP_OPEN) !== '0'; } catch {}
+  const setOpen = v => { isOpen = v; pad.classList.toggle('closed', !v); $('#npToggle').setAttribute('aria-expanded', v); try { localStorage.setItem(NP_OPEN, v ? '1' : '0'); } catch {} };
+  setOpen(isOpen);
+  $('#npToggle').addEventListener('click', () => setOpen(!isOpen));
+  $('#npForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const inp = $('#npInput'), text = inp.value.trim().replace(/\s+/g, ' ').slice(0, 200);
+    if (!text) { inp.focus(); return; }
+    const now = new Date().toISOString();
+    inp.value = '';
+    try { await Extras.put('notes', { id: rid('nt'), text, done: false, createdAt: now, doneAt: '', updatedAt: now }); }
+    catch (err) { inp.value = text; toast(errMsg(err), true); }
+    inp.focus();
+  });
+  pad.addEventListener('change', async e => {
+    const cb = e.target.closest('input[type=checkbox]'); if (!cb) return;
+    const n = Extras.items.notes.get(cb.closest('[data-note]')?.dataset.note); if (!n) return;
+    const now = new Date().toISOString();
+    try { await Extras.put('notes', { ...n, done: cb.checked, doneAt: cb.checked ? now : '', updatedAt: now }); }
+    catch (err) { cb.checked = !cb.checked; toast(errMsg(err), true); }
+  });
+  pad.addEventListener('click', async e => {
+    const b = e.target.closest('[data-np]'); if (!b) return;
+    if (b.dataset.np === 'del') {
+      const n = Extras.items.notes.get(b.closest('[data-note]')?.dataset.note); if (!n) return;
+      try { await Extras.remove('notes', n.id); } catch (err) { toast(errMsg(err), true); }
+    }
+    if (b.dataset.np === 'clear') {
+      const done = [...Extras.items.notes.values()].filter(n => n.done);
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = `Pulsa otra vez para borrar ${done.length}`; return; }
+      try { for (const n of done) await Extras.remove('notes', n.id); toast(`${done.length} ${done.length === 1 ? 'pendiente borrado' : 'pendientes borrados'}`); }
+      catch (err) { toast(errMsg(err), true); }
+    }
+  });
+  renderNotes();
+}
+
 renderKpis(); renderFilters();
-Store.init().finally(() => { Debts.init(); Merc.init(); });
+Store.init().finally(() => { Debts.init(); Merc.init(); Extras.init(); });
 })();
 </script>
 
