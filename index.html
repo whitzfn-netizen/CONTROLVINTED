@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121216">
+<link rel="icon" href="img/icono.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preload" href="fuentes/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="config.js"></script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
 <title>Control de cuentas Vinted</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>document.documentElement.classList.add('cv-intro');setTimeout(function(){document.documentElement.classList.remove('cv-intro')},1700)</script>
 <style>
 /* Layout: cabecera con acciones · indicadores (dinero total destacado) · panorama con gráficos · fichas visuales por cuenta (o tabla) · ficha de detalle por pestañas */
 :root{
@@ -417,7 +419,7 @@ textarea.field{resize:vertical;min-height:84px}
 .mchart .mgroup.on .hit{fill:rgba(255,255,255,.05)}
 .mchart .mgroup:focus-visible .hit{stroke:var(--blue);stroke-width:2}
 .mchart .mgroup.on .mx{fill:var(--fg);font-weight:600}
-.mchart .mgroup:not(.on) rect:not(.hit){opacity:.55}
+.mchart .mgroup:not(.on) path{opacity:.45}
 .b-nuevo{fill:var(--orange)} .b-alta{fill:var(--fg-2);opacity:.4} .b-cobrado{fill:var(--blue)} .b-retirado{fill:var(--green)}
 .mchart .mgroup:not(.on) .b-alta{opacity:.25}
 .mgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start;border-top:1px solid var(--line);padding-top:14px}
@@ -474,18 +476,333 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
 }
 @media (max-width:340px){ .kpis{grid-template-columns:1fr} .kpi.hero{grid-column:auto} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+/* ============================================================================
+   DISEÑO «BLOQUES DE COLOR» (diciembre 2026)
+   Solo aspecto: los datos, la sincronización y el cifrado no dependen de nada de aquí.
+   Cada sección tiene un color (--tab) y cada cifra el suyo: retirado verde, disponible azul, pendiente naranja,
+   problemas rojo. Las ilustraciones están en img/ y las letras en fuentes/.
+   Para volver al aspecto anterior: borrar este bloque (o recuperar la versión anterior en el historial de GitHub).
+   ============================================================================ */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fuentes/archivo-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 900;font-stretch:100% 125%;font-display:swap;src:url(fuentes/archivo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 500;font-display:swap;src:url(fuentes/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC}
+:root{
+  --tab:#20d9c6; --ink:#121216;
+  --green:#35db86; --blue:#5aa5ff; --orange:#ffa534; --red:#ff6262; --pink:#ff8fcb; --violet:#a78dff; --yellow:#ffdc45;
+  --green-bg:rgba(53,219,134,.16); --blue-bg:rgba(90,165,255,.17); --orange-bg:rgba(255,165,52,.17); --red-bg:rgba(255,98,98,.17); --grey-bg:rgba(200,200,215,.13);
+  --bg:color-mix(in oklab,#101013 93%,var(--tab));
+  --bg-2:color-mix(in oklab,#17171b 93%,var(--tab));
+  --card:color-mix(in oklab,#1e1e23 93%,var(--tab));
+  --card-2:color-mix(in oklab,#2a2a31 92%,var(--tab));
+  --line:color-mix(in oklab,#303038 90%,var(--tab)); --line-2:color-mix(in oklab,#45454f 88%,var(--tab));
+  --fg:#f7f6f3; --fg-2:#cfced4; --muted:#a09fab;
+  --primary:var(--tab); --primary-fg:var(--ink); --shadow:none; --r:26px;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif; --f-body:"Archivo","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-seccion="wallapop"]{--tab:#c8f03c}
+html[data-seccion="deudas"]{--tab:#ff8094}
+html[data-seccion="merc"]{--tab:#a78dff}
+html,body{background:var(--bg);transition:background-color .35s}
+body{line-height:1.42}
+.wrap{gap:16px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+::selection{background:var(--tab);color:var(--ink)}
+.c-g,.c-r,.c-b,.c-o{font-weight:650}
+
+/* El bloc de pendientes está fuera de las secciones: se coloca debajo de las cifras */
+.top{order:1} .kpis{order:2} .notepad{order:3} .overview,.monthly,.tabview>.panel{order:4}
+
+/* --- Navegación --- */
+.maintabs{position:sticky;top:max(10px,env(safe-area-inset-top,0px));z-index:30;background:var(--card);border:0;border-radius:999px;padding:6px;gap:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.7)}
+.maintabs button{border-radius:999px;padding:7px 20px 7px 9px;gap:9px;font-size:14px;font-weight:750;letter-spacing:.02em;font-stretch:112%;color:var(--fg-2);min-height:46px}
+.maintabs button:hover{background:var(--card-2);color:var(--fg)}
+.maintabs button[aria-selected="true"]{background:var(--tab);color:var(--ink);box-shadow:none}
+.maintabs .em{width:32px;height:32px;display:block;flex:none}
+.maintabs .em img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.maintabs button:hover .em img,.maintabs [aria-selected="true"] .em img{transform:scale(1.22) rotate(-6deg)}
+.maintabs .tab-n{background:var(--red);color:var(--ink);font-weight:800;font-stretch:100%}
+.maintabs [aria-selected="true"] .tab-n{background:var(--ink);color:#fff}
+
+/* --- Portada de cada sección --- */
+header.top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,28vw,370px);grid-template-rows:1fr auto;align-items:start;gap:26px 24px;min-height:300px;padding:38px 40px 34px;border-radius:38px;color:var(--ink);isolation:isolate;margin-top:14px;
+  background:radial-gradient(circle at calc(100% - clamp(120px,15vw,200px)) 62%,color-mix(in oklab,var(--tab) 80%,#fff) 0 clamp(100px,11.5vw,158px),transparent calc(clamp(100px,11.5vw,158px) + 1px)),
+    radial-gradient(circle at calc(100% - clamp(120px,15vw,200px)) 62%,color-mix(in oklab,var(--tab) 88%,#000) 0 clamp(190px,22vw,300px),transparent calc(clamp(190px,22vw,300px) + 1px)),var(--tab);transition:background-color .35s}
+.brand,.actions{position:relative;z-index:2} .brand{grid-column:1;min-width:0}
+.brand h1{font-weight:860;font-stretch:122%;font-size:clamp(36px,5.1vw,74px);line-height:.94;letter-spacing:-.035em;max-width:11.5em;text-wrap:balance}
+.brand p{margin-top:18px;color:var(--ink);font-weight:550}
+.top .badge{background:var(--ink);border:0;color:#fff;padding:7px 13px;font-size:12.5px;font-weight:600}
+.top button.badge:hover{background:#000;color:#fff} .top button.badge.unlocked{color:var(--green)}
+.badge .dot{width:8px;height:8px}
+.actions{grid-column:1;align-self:end;gap:8px}
+.top .btn{border:0;border-radius:999px;padding:12px 18px;font-weight:650;color:var(--ink);background:rgba(18,18,22,.1)}
+.top .btn.ghost{background:rgba(18,18,22,.1);color:var(--ink)}
+.top .btn:hover,.top .btn.ghost:hover{background:rgba(18,18,22,.2)}
+.top .btn.primary{background:var(--ink);color:#fff;order:-1;padding:12px 22px 12px 18px}
+.top .btn.primary:hover{background:#000}
+.top :focus-visible{outline-color:var(--ink)}
+.cover-art{position:absolute;right:clamp(8px,2.4vw,34px);bottom:clamp(0px,1.2vw,14px);width:clamp(230px,28vw,370px);aspect-ratio:1;pointer-events:none;z-index:1}
+.cover-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(0,0,0,.28));animation:llegada .6s cubic-bezier(.2,1.25,.35,1) both}
+html[data-seccion="wallapop"] .art-vinted,html:not([data-seccion="wallapop"]) .art-wallapop{display:none}
+@keyframes llegada{from{transform:translateY(46px) rotate(7deg) scale(.86);opacity:0}}
+
+/* --- Botones --- */
+.btn{border:0;border-radius:999px;padding:10px 17px;background:var(--card-2);font-weight:650}
+.btn:hover{background:var(--line-2)}
+.btn.primary{background:var(--tab);color:var(--ink);font-weight:750;box-shadow:none}
+.btn.primary:hover{background:color-mix(in oklab,var(--tab) 82%,#fff)}
+.btn.danger{background:var(--red);color:var(--ink);font-weight:750}
+.btn.ghost{background:transparent;color:var(--fg-2)} .btn.ghost:hover{background:var(--card-2)}
+.btn.sm{border-radius:999px;padding:8px 14px}
+.link-btn{color:inherit;font-weight:700;font-size:inherit;text-decoration-thickness:1.5px;padding:2px 0}
+
+/* --- Cifras: bloques de color --- */
+.kpis{grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.kpi{grid-column:span 3;position:relative;min-height:176px;padding:20px 22px;border:0;border-radius:30px;background:var(--k,var(--card));color:var(--ink);box-shadow:none;gap:4px;container-type:inline-size;overflow:hidden}
+.kpi .head{color:inherit;font-size:14.5px;font-weight:700;letter-spacing:-.005em;padding-right:92px;min-height:40px;align-items:flex-start;line-height:1.2}
+.kpi .obj{position:absolute;right:10px;top:8px;width:98px;height:98px;object-fit:contain;filter:drop-shadow(0 10px 9px rgba(0,0,0,.2));transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+.kpi:hover .obj{transform:rotate(-7deg) scale(1.1)}
+.kpi .val{margin-top:auto;font-weight:840;font-stretch:108%;font-size:clamp(23px,13.4cqi,44px);letter-spacing:-.04em;line-height:1;font-variant-numeric:normal;color:inherit}
+.kpi .val .muted{color:inherit;opacity:.7}
+.kpi .sub{color:inherit;font-size:13px;font-weight:550;line-height:1.3;gap:4px}
+.kpi .sub .c-g,.kpi .sub .c-b,.kpi .sub .c-r{color:inherit;font-weight:750}
+.kpi .split{background:rgba(18,18,22,.2);margin:4px 0 2px} .kpi:not(.hero) .split .w{background:var(--ink)} .kpi:not(.hero) .split .p{background:transparent}
+.k-verde{--k:var(--green)} .k-naranja{--k:var(--orange)} .k-azul{--k:var(--blue)} .k-rosa{--k:var(--pink)} .k-rojo{--k:var(--red)} .k-violeta{--k:var(--violet)} .k-amarillo{--k:var(--yellow)}
+/* Sin baneadas ni vencidas no hay nada que avisar: el bloque se queda tranquilo */
+.kpi.calma{--k:var(--card);color:var(--fg)} .kpi.calma .sub{color:var(--muted)}
+.kpi.hero{grid-column:span 6;background:var(--card);color:var(--fg);padding:24px 28px}
+.kpi.hero .head{font-size:16px}
+.kpi.hero .obj{width:158px;height:158px;right:16px;top:2px}
+.kpi.hero .val{font-size:clamp(42px,12.6cqi,86px);font-stretch:112%;letter-spacing:-.05em;padding-top:18px}
+.kpi.hero .split{margin:10px 0 6px}
+.split{height:14px;gap:3px;background:transparent;border-radius:5px}
+.split span{border-radius:3px;min-width:0} .split span:first-child{border-radius:7px 3px 3px 7px} .split span:last-child{border-radius:3px 7px 7px 3px}
+.split span[style="width:0%"]{display:none}
+.kpi:not(.hero) .split{border-radius:99px;height:10px}
+.legend{gap:6px 18px;font-size:13px;font-weight:550}
+.legend i{width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-.5px}
+
+/* --- Pendientes: una nota amarilla --- */
+.notepad{background:var(--yellow);color:var(--ink);border:0;border-radius:26px;padding:14px 20px;gap:10px}
+.np-t{color:inherit;font-weight:800;font-stretch:112%;font-size:16px;gap:9px}
+.np-t .car{color:inherit} .np-t .np-img{width:38px;height:38px;object-fit:contain;margin:-6px 0}
+.np-t .n,.np-t .n.zero{background:var(--ink);color:#fff;font-weight:750} .np-t .n.zero{background:rgba(18,18,22,.14);color:inherit}
+.np-add .field{background:rgba(18,18,22,.09);color:inherit;border-color:transparent;padding:9px 14px;font-size:14px}
+.np-add .field::placeholder{color:rgba(18,18,22,.62)} .np-add .field:focus{border-color:var(--ink)}
+.np-add .btn{background:var(--ink);color:#fff}
+.np-list li{padding:6px 4px;border-radius:10px} .np-list li:hover{background:rgba(18,18,22,.07)}
+.np-list .tx{font-size:14px;font-weight:550} .np-list li.done .tx{color:rgba(18,18,22,.62)}
+.np-list input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+.np-list .icon-btn.sm{color:inherit;opacity:.7} .np-list .icon-btn.sm:hover{background:rgba(18,18,22,.12);color:inherit}
+.np-foot{color:rgba(18,18,22,.75);font-weight:550}
+.notepad :focus-visible{outline-color:var(--ink)}
+
+/* --- Paneles y gráficas --- */
+.panel{border:0;border-radius:30px;background:var(--card);box-shadow:none}
+.overview{gap:14px}
+.chart{padding:24px 26px;gap:18px}
+.chart-h h2{font-size:21px;font-weight:800;font-stretch:114%;letter-spacing:-.025em}
+.chart-h span{font-size:13px}
+.bars{gap:11px}
+.bars li{font-size:14px;grid-template-columns:minmax(70px,160px) minmax(0,1fr) auto}
+.bars button{color:var(--fg);font-weight:600}
+.track,.stack{height:16px;background:var(--bg);border-radius:5px;gap:2px}
+.track span,.stack span{border-radius:2px} .track span:first-child,.stack span:first-child{border-radius:5px 2px 2px 5px} .track span:last-child,.stack span:last-child{border-radius:2px 5px 5px 2px}
+.track span[style*="width:0%"]{display:none} .track span:only-child{border-radius:5px}
+.bars .amt{font-weight:750}
+.stack-row{gap:9px} .stack-row .lab{font-size:13.5px;font-weight:600;color:var(--fg)}
+.callout{border:0;border-radius:18px;background:var(--bg-2);padding:14px 16px}
+.mhero{background:var(--orange);color:var(--ink);border:0;border-radius:24px;padding:20px 22px;gap:6px}
+.mhero .mlab{color:inherit;font-size:14px;font-weight:700} .mhero .mbig,.mhero .mbig.c-r{color:inherit} .mhero .muted,.mhero .mdelta{color:rgba(18,18,22,.8)!important;font-weight:600}
+.mbig{font-weight:850;font-stretch:112%;font-size:clamp(34px,4vw,54px);letter-spacing:-.045em;line-height:1;font-variant-numeric:normal}
+.mtiles{gap:10px} .mtile{background:var(--bg-2);border:0;border-radius:20px;padding:14px 16px;gap:6px}
+.mt-h{font-size:13px;font-weight:600} .mt-v{font-weight:800;font-size:22px;letter-spacing:-.03em}
+.mneto{border:0;background:var(--bg-2);border-radius:20px;padding:14px 16px;font-size:14px} .mneto b{font-weight:820;font-size:20px;letter-spacing:-.02em}
+.mchart .grid{stroke:var(--line);stroke-dasharray:none} .mchart .base{stroke:var(--line-2)}
+.mchart .mgroup:hover .hit{fill:rgba(255,255,255,.04)} .mchart .mgroup.on .hit{fill:rgba(255,255,255,.06)}
+.mchart .vl{font-weight:750} .mchart .mx{font-weight:600}
+.mchart .mgroup:focus-visible .hit{stroke:var(--fg)}
+.b-alta{fill:var(--fg-2);opacity:.4}
+.mgrid2{border-top:0;padding-top:8px} .mh3{font-size:16px;font-weight:750;color:var(--fg);letter-spacing:-.01em}
+.mrow{border:0;border-radius:14px;padding:10px 12px} .mrow > span:first-child{font-weight:650} .mrow small{font-weight:450}
+.mrow-h{text-transform:none;letter-spacing:0;font-size:12.5px} button.mrow:hover,.mrow.on{background:var(--bg-2)}
+.mchips{gap:7px}
+.ico{border-radius:11px;background:var(--line-2);color:#fff}
+.ico.g{background:var(--green);color:var(--ink)} .ico.r{background:var(--red);color:var(--ink)} .ico.b{background:var(--blue);color:var(--ink)} .ico.o{background:var(--orange);color:var(--ink)}
+
+/* --- Buscador y filtros --- */
+.toolbar{padding:20px 22px 14px;border-bottom:0;gap:14px}
+.field{background-color:var(--bg);border:2px solid transparent;border-radius:14px;padding:10px 14px}
+.field:focus{border-color:var(--tab)} .field::placeholder{color:var(--muted)}
+.search .field{padding-left:42px} .search svg{left:14px}
+.modal .field,.drawer .field,.more-filters .field,.fsec .field{background-color:var(--bg)}
+.fg.bad .field{border-color:var(--red)}
+.chip{border:0;background:var(--card-2);padding:9px 15px;font-weight:600;color:var(--fg)}
+.chip:hover{background:var(--line-2)} .chip .n{color:var(--fg-2);font-weight:600}
+.chip[aria-pressed="true"]{background:var(--tab);color:var(--ink)} .chip[aria-pressed="true"] .n{color:var(--ink);opacity:.75} .chip[aria-pressed="true"] .d{box-shadow:0 0 0 2px var(--ink)}
+.chip .d{width:9px;height:9px}
+.chips{gap:7px}
+.seg-switch{border:0;background:var(--bg);border-radius:999px;padding:4px} .seg-switch button{border-radius:999px;padding:8px 14px;font-weight:650} .seg-switch button[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+.icon-btn{border:0;background:var(--card-2);border-radius:14px;width:44px;height:44px;color:var(--fg)} .icon-btn:hover{background:var(--line-2)}
+.icon-btn.sm{border-radius:12px;width:36px;height:36px}
+.more-filters{border:0;border-radius:20px;background:var(--bg-2);padding:16px}
+.ctl{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--fg-2);gap:6px}
+.toggle{border:0;background:var(--card-2);padding:8px 14px;font-weight:600} .toggle[aria-pressed="true"]{background:var(--tab);color:var(--ink)}
+.meta-row{font-size:13.5px}
+
+/* --- Fichas: etiquetas de colores --- */
+.cards{gap:16px;padding:8px 22px 24px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.acard{--c:var(--id,var(--st));background:var(--bg-2);border:0;border-radius:26px;padding:0 18px 18px;gap:15px;transition:transform .25s cubic-bezier(.2,1.2,.4,1)}
+.acard::before{display:none}
+.acard:hover{transform:translateY(-5px) rotate(-.35deg)}
+.acard .ac-top{position:relative;margin:0 -18px;padding:18px 18px 19px;background:var(--c);color:var(--ink);align-items:center;border-bottom:2px dashed var(--card)}
+.acard .ac-top::before,.acard .ac-top::after{content:"";position:absolute;bottom:-11px;width:20px;height:20px;border-radius:50%;background:var(--card)}
+.acard .ac-top::before{left:-10px} .acard .ac-top::after{right:-10px}
+.acard.baneada .ac-top{background:repeating-linear-gradient(-45deg,var(--red) 0 14px,color-mix(in oklab,var(--red) 84%,#000) 14px 28px)}
+.avatar,.avatar.t-g,.avatar.t-b,.avatar.t-r,.avatar.t-o,.avatar.t-n{background:var(--ink);color:var(--c,var(--tab));font-weight:850;font-stretch:112%;border-radius:14px;font-size:16px;letter-spacing:-.02em}
+.ac-id h3{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:17px;font-weight:820;font-stretch:104%;letter-spacing:-.025em;color:inherit;line-height:1.15}
+.ac-top .handle,.ac-top .dreason,.ac-top .muted{color:rgba(18,18,22,.78);font-weight:600;font-size:13px}
+.handle{color:var(--fg-2)}
+.ac-top .pill,.ac-top .pill-static{background-color:var(--ink);color:#fff}
+.ac-top .pill-static::before,.d-hero .pill-static::before{background:var(--dot,currentColor)}
+.pill-static.t-g{--dot:var(--green)} .pill-static.t-r{--dot:var(--red)} .pill-static.t-b{--dot:var(--blue)} .pill-static.t-o{--dot:var(--orange)} .pill-static.t-n{--dot:var(--muted)}
+.pill{field-sizing:content;padding-block:6px;font-weight:650} .pill-static{padding-block:6px;font-weight:650}
+.pill option{background:var(--card);color:var(--fg)}
+.ac-money{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:12px 10px}
+.ac-money .tot{order:-1;grid-column:1/-1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;padding-top:2px}
+.ac-money .tot .l{font-size:13.5px;font-weight:600;color:var(--fg-2)}
+.ac-money .tot b{font-size:29px;font-weight:840;font-stretch:106%;letter-spacing:-.045em;line-height:1;font-variant-numeric:normal}
+.ac-money .l{font-size:12.5px} .ac-money b{font-size:15.5px;font-weight:720;letter-spacing:-.015em}
+.acard .split{height:12px}
+.ac-info{gap:9px;font-size:13.5px}
+.ac-info li:not(:has(.pill,.op,.dotl)){flex-wrap:nowrap} .ac-info li:not(:has(.pill,.op,.dotl)) .txt{white-space:normal}
+.op{color:var(--fg);background:var(--card-2);border-radius:7px;font-weight:650;padding:2px 8px}
+.ac-foot{border-top:0;padding-top:0;margin-top:auto;gap:7px}
+.qbtn{border:0;border-radius:999px;background:var(--card-2);padding:8px 13px;font-size:13px;font-weight:620;color:var(--fg)} .qbtn:hover{background:var(--line-2)}
+.qbtn.go{background:var(--c,var(--tab));color:var(--ink);font-weight:750} .qbtn.go:not([disabled]):hover{background:color-mix(in oklab,var(--c,var(--tab)) 80%,#fff)}
+.acard[data-debt] .qbtn.go,.acard[data-merc] .qbtn.go{background:var(--fg)}
+.ring{width:36px;height:36px;background:conic-gradient(var(--rc,var(--green)) calc(var(--p)*1%),var(--card-2) 0)} .ring span{width:27px;height:27px;background:var(--bg-2);font-size:11px;font-weight:700;color:var(--fg)}
+.dcov{font-size:13px;font-weight:650;color:var(--fg-2)}
+.dotl{font-weight:650}
+
+/* --- Tabla --- */
+.table-wrap{padding:0 12px 14px}
+th{background:transparent;text-transform:none;letter-spacing:0;font-size:12.5px;border-bottom-color:var(--line)}
+td{border-bottom-color:var(--line)} tbody tr:hover{background:var(--bg-2)}
+.acc-name{font-weight:750} .acc-name::before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;background:var(--id,var(--tab));margin-right:9px}
+
+/* --- Vacío --- */
+.empty{padding:44px 20px 56px}
+.empty h3{font-size:26px;font-weight:840;font-stretch:114%;letter-spacing:-.03em;text-wrap:balance} .empty p{font-size:15px;color:var(--fg-2)}
+.empty .badge-i{width:210px;height:210px;background:url(img/vinted.webp) center/contain no-repeat;border-radius:0;margin:0} .empty .badge-i svg{display:none}
+html[data-seccion="wallapop"] .empty .badge-i{background-image:url(img/wallapop.webp)} html[data-seccion="deudas"] .empty .badge-i{background-image:url(img/deudas.webp)} html[data-seccion="merc"] .empty .badge-i{background-image:url(img/merc.webp)}
+.steps div{border:0;border-radius:18px;background:var(--bg-2);padding:14px 16px}
+
+/* --- Ventanas y ficha lateral --- */
+.scrim{background:rgba(6,6,8,.72);backdrop-filter:none}
+.modal{background:var(--card);border:0;border-radius:32px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.modal-h{background:var(--card);border-bottom:0;padding:22px 24px 14px} .modal-h h2{font-size:23px;font-weight:840;font-stretch:112%;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.modal-b{padding:8px 24px 22px} .modal-f{background:var(--card);border-top:0;padding:14px 24px 20px}
+.modal-h .icon-btn.sm{background:var(--card-2);border-radius:50%;width:40px;height:40px;flex:none}
+.fnav{background:var(--card);border-bottom:0;padding:6px 24px 12px;top:76px;gap:7px} .fnav a{border:0;background:var(--card-2);font-weight:600;padding:8px 14px;font-size:13px;color:var(--fg)} .fnav a:hover{background:var(--line-2)}
+.fsec{border:0;border-radius:24px;background:var(--bg-2);padding:20px;scroll-margin-top:136px} .fsec-h h3{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.fg label,.fg .lbl{font-size:13.5px;font-weight:620;color:var(--fg)}
+.lock-tag,.fig .tag{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px}
+.lock-tag{background:var(--green);color:var(--ink)} .fig .tag{background:var(--blue);color:var(--ink)}
+.seg label{border:0;background:var(--card-2);padding:9px 15px;font-weight:600;color:var(--fg)} .seg input:checked+label{background:var(--fg);color:var(--ink)} .seg input:focus-visible+label{outline-color:var(--tab)}
+.seg label::before{width:9px;height:9px} .seg label.n::before{background:var(--muted)}
+.vault{border:0;border-radius:24px;background:var(--green);color:var(--ink);padding:18px} .vault-h b{font-size:16px;font-weight:800;letter-spacing:-.015em} .vault-h p{color:rgba(18,18,22,.82);font-weight:520;font-size:13px}
+.vault .ico{width:64px;height:64px;margin:-8px 0 0 -8px;background:url(img/candado.webp) center/contain no-repeat} .vault .ico svg{display:none}
+.vault .field{background-color:rgba(18,18,22,.12)!important;color:var(--ink)} .vault .field::placeholder{color:rgba(18,18,22,.65)} .vault .field:focus{border-color:var(--ink)}
+.vault .btn,.vault .btn.primary{background:var(--ink);color:#fff} .vault .btn.primary:hover,.vault .btn:hover{background:#000} .vault .btn.ghost{background:rgba(18,18,22,.12);color:var(--ink)}
+.vault .err{color:var(--ink);font-weight:700} .vault .pw button{color:var(--ink)} .vault .link-btn,.vault .muted,.vault .hint{color:var(--ink)} .vault :focus-visible{outline-color:var(--ink)}
+.alert{border-radius:16px;padding:13px 15px} .alert p,.alert ul{font-weight:520}
+.preview-total,.iban-row,.import-list{border:0;background:var(--bg);border-radius:16px;padding:13px 16px} .fsec .preview-total{background:var(--card)}
+.drawer{background:var(--card);border-left:0;width:min(580px,100%)} .drawer .modal-h,.drawer .modal-f{background:var(--card)}
+.d-hero{--c:var(--id,var(--st,var(--tab)));background:var(--c);color:var(--ink);border-radius:28px;padding:22px;gap:18px}
+.d-hero .avatar{width:68px;height:68px;border-radius:20px;font-size:24px} .d-hero .nm{font-size:27px;font-weight:850;font-stretch:112%;letter-spacing:-.035em;line-height:1.02}
+.d-hero .handle,.d-hero .dreason,.d-hero .muted{color:rgba(18,18,22,.8);font-weight:600} .d-hero .pill-static{background:var(--ink);color:#fff}
+.d-hero.baneada{background:repeating-linear-gradient(-45deg,var(--red) 0 16px,color-mix(in oklab,var(--red) 84%,#000) 16px 32px);--c:var(--red)}
+.tabs{border-bottom:0;gap:6px;margin:0;padding:5px;background:var(--bg);border-radius:999px} .tabs button{flex:1 0 auto;justify-content:center;border:0;margin:0;border-radius:999px;padding:9px 13px;font-weight:650;font-size:13.5px;color:var(--fg-2)} .tabs button[aria-selected="true"]{background:var(--fg);color:var(--ink)}
+.d-sec h4{text-transform:none;letter-spacing:-.01em;font-size:16px;font-weight:780;color:var(--fg)}
+.fig,.cred,.note-box{border:0;border-radius:20px;background:var(--bg-2)} .fig{padding:15px 17px} .fig .l{font-size:13px} .fig .v{font-weight:810;font-size:23px;letter-spacing:-.035em}
+.fig.total{background:var(--bg-2);padding:20px} .fig.total .v{font-size:46px;font-weight:850;font-stretch:112%;letter-spacing:-.05em;line-height:1}
+.figs .fig:has(+ .fig.est){grid-column:1/-1}
+.fig.est{border:0;background:var(--bg-2)}
+.cred-h{border-bottom-color:var(--line);font-weight:750;font-size:15px;padding:14px 16px} .srow{padding:12px 16px;border-bottom-color:var(--line)} .srow .l{font-size:12.5px}
+.kv{font-size:14px;gap:8px 16px}
+.timeline li::before{background:var(--tab)}
+.toast{background:var(--fg);color:var(--ink);border-radius:999px;padding:12px 20px;font-weight:650} .toast.err{background:var(--red);color:var(--ink);border-radius:20px}
+
+/* --- Entrada: solo al abrir la página --- */
+@keyframes sube{from{opacity:0;transform:translateY(22px)}}
+@keyframes crece{from{transform:scaleX(0)}}
+.cv-intro .kpis>.kpi{animation:sube .5s cubic-bezier(.2,.9,.3,1) both}
+.cv-intro .kpis>.kpi:nth-child(2){animation-delay:.05s} .cv-intro .kpis>.kpi:nth-child(3){animation-delay:.1s} .cv-intro .kpis>.kpi:nth-child(4){animation-delay:.15s} .cv-intro .kpis>.kpi:nth-child(5){animation-delay:.2s} .cv-intro .kpis>.kpi:nth-child(n+6){animation-delay:.25s}
+.cv-intro .split,.cv-intro .track{transform-origin:0 50%;animation:crece .8s .2s cubic-bezier(.2,.8,.2,1) both}
+
+/* --- Tamaños --- */
+@media (max-width:1080px){ .kpi{grid-column:span 4} .kpi.hero{grid-column:1/-1} #debtKpis .kpi,#mercKpis .kpi{grid-column:span 6} }
+@media (max-width:780px){
+  .table-wrap{padding:0 14px 16px}
+  tbody{padding:0} tbody tr{border:0;border-radius:22px;background:var(--bg-2);padding:18px} td[data-label]::before{text-transform:none;letter-spacing:0;font-size:12.5px} td.c-acts{border-top:0}
+  .cards{padding:4px 14px 18px} .toolbar{padding:18px 14px 12px}
+  .kpi,#debtKpis .kpi,#mercKpis .kpi{grid-column:span 6}
+}
+@media (max-width:700px){
+  body{padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));padding-block:14px calc(118px + env(safe-area-inset-bottom,0px))}
+  .wrap{gap:12px}
+  /* Las secciones pasan a una barra abajo, al alcance del pulgar */
+  .maintabs{position:fixed;top:auto;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;border-radius:28px;padding:6px;gap:2px;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 0 1px var(--line)}
+  .maintabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;padding:7px 2px 8px;border-radius:22px;font-size:11px;font-stretch:100%;letter-spacing:-.005em;position:relative}
+  .maintabs .em{display:block;width:34px;height:34px}
+  .maintabs .tab-n{position:absolute;top:4px;left:calc(50% + 11px);min-width:18px;height:18px;padding:0 5px;font-size:11px}
+  .toasts{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  header.top{display:flex;flex-direction:column;align-items:stretch;gap:20px;min-height:0;padding:24px 20px 20px;border-radius:32px;margin-top:0;
+    background:radial-gradient(circle at calc(100% - 78px) 92px,color-mix(in oklab,var(--tab) 80%,#fff) 0 76px,transparent 77px),radial-gradient(circle at calc(100% - 78px) 92px,color-mix(in oklab,var(--tab) 88%,#000) 0 138px,transparent 139px),var(--tab)}
+  .brand{min-height:158px;display:flex;flex-direction:column;justify-content:space-between}
+  .brand h1{font-size:clamp(28px,8.7vw,40px);font-stretch:104%;max-width:calc(100% - 132px);text-wrap:wrap}
+  .brand p{margin-top:16px;gap:6px}
+  .cover-art{width:164px;right:-6px;top:2px;bottom:auto}
+  .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+  .top .btn.primary{grid-column:1/-1;padding:15px 20px;font-size:16px}
+  .top .btn.ghost{flex-direction:column;gap:5px;padding:11px 6px;border-radius:18px;font-size:12.5px;white-space:normal;line-height:1.15;text-align:center}
+  .top .btn.ghost:only-of-type,.actions:not(:has(.ghost ~ .ghost)) .ghost{grid-column:1/-1;flex-direction:row;padding:12px}
+  .kpis{gap:10px}
+  .kpi{min-height:158px;padding:16px;border-radius:26px} .kpi .head{font-size:13.5px;padding-right:58px;min-height:48px} .kpi .obj{width:74px;height:74px;right:4px;top:6px}
+  .kpi .sub{font-size:12.5px}
+  .kpi.hero{padding:20px;min-height:0} .kpi.hero .obj{width:112px;height:112px;right:8px;top:4px} .kpi.hero .val{padding-top:22px} .kpi.hero .head{min-height:0}
+  .notepad{padding:14px 16px;border-radius:26px} .np-add{flex-basis:100%}
+  .chart{padding:20px 18px} .panel{border-radius:28px}
+  .overview{gap:12px}
+  .mrow{padding:13px 14px;background:var(--bg-2);gap:8px 6px;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12.5px;letter-spacing:-.015em} .mrow > span:first-child{font-size:14px;letter-spacing:0;flex-direction:row;align-items:baseline;justify-content:space-between} .mrow.on{box-shadow:0 0 0 2px var(--tab) inset} .mrows{gap:8px} .mrow > span.num::before{text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+  .mtile{padding:13px 14px} .mt-v{font-size:19px}
+  .mchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-18px;padding-inline:18px} .mchips .chip{flex:none}
+  .toolbar .row{gap:8px} .sortbox{flex:1 1 100%} #btnMore{flex:1 1 auto} .seg-switch{flex:1 1 auto} .seg-switch button{flex:1;justify-content:center}
+  .chips{margin-inline:-14px;padding-inline:14px} .chip{flex:none;padding:10px 15px}
+  .field{font-size:16px} .ctl select,.ctl input{font-size:16px}
+  .scrim:not(.drawer-scrim){align-items:flex-end;padding:0} .modal,.modal.narrow,.modal.wide{width:100%;max-height:calc(100% - 26px - env(safe-area-inset-top,0px));border-radius:30px 30px 0 0;animation:hoja .28s cubic-bezier(.2,.9,.3,1)}
+  .modal-h{padding:20px 18px 12px} .modal-b{padding:6px 18px 20px} .modal-f{padding:12px 18px calc(16px + env(safe-area-inset-bottom,0px))} .modal-f .btn{flex:1 1 auto;padding-block:14px}
+  .fnav{padding:6px 18px 12px;top:72px}
+  .d-hero{padding:18px;border-radius:24px;gap:14px} .d-hero .avatar{width:56px;height:56px;font-size:20px;border-radius:17px} .d-hero .nm{font-size:23px}
+  .tabs{border-radius:20px} .tabs button{padding:9px 10px;font-size:13px} .tabs button svg{display:none}
+  .fig.total .v{font-size:38px} .fig .v{font-size:20px}
+}
+@keyframes hoja{from{transform:translateY(60px);opacity:.4}}
+@media (max-width:340px){ .kpi,#debtKpis .kpi,#mercKpis .kpi{grid-column:1/-1} }
+@media (hover:none){ .acard:hover,.kpi:hover .obj{transform:none} .acard:active{transform:scale(.985)} }
 </style>
 
 <div class="wrap">
   <nav class="maintabs" id="mainTabs" role="tablist" aria-label="Secciones">
-    <button type="button" role="tab" id="tab-vinted" aria-controls="view-vinted" aria-selected="true" data-main-tab="vinted"><span class="em" aria-hidden="true">📦</span>VINTED</button>
-    <button type="button" role="tab" id="tab-wallapop" aria-controls="view-vinted" aria-selected="false" tabindex="-1" data-main-tab="wallapop"><span class="em" aria-hidden="true">🛍️</span>WALLAPOP</button>
-    <button type="button" role="tab" id="tab-deudas" aria-controls="view-deudas" aria-selected="false" tabindex="-1" data-main-tab="deudas"><span class="em" aria-hidden="true">💸</span>DEUDAS<span class="tab-n" id="tabDebtN" hidden></span></button>
-    <button type="button" role="tab" id="tab-merc" aria-controls="view-merc" aria-selected="false" tabindex="-1" data-main-tab="merc"><span class="em" aria-hidden="true">🔌</span>MERCANCÍA</button>
+    <button type="button" role="tab" id="tab-vinted" aria-controls="view-vinted" aria-selected="true" data-main-tab="vinted"><span class="em" aria-hidden="true"><img src="img/vinted-p.webp" alt="" width="68" height="68"></span>VINTED</button>
+    <button type="button" role="tab" id="tab-wallapop" aria-controls="view-vinted" aria-selected="false" tabindex="-1" data-main-tab="wallapop"><span class="em" aria-hidden="true"><img src="img/wallapop-p.webp" alt="" width="68" height="68"></span>WALLAPOP</button>
+    <button type="button" role="tab" id="tab-deudas" aria-controls="view-deudas" aria-selected="false" tabindex="-1" data-main-tab="deudas"><span class="em" aria-hidden="true"><img src="img/deudas-p.webp" alt="" width="68" height="68"></span>DEUDAS<span class="tab-n" id="tabDebtN" hidden></span></button>
+    <button type="button" role="tab" id="tab-merc" aria-controls="view-merc" aria-selected="false" tabindex="-1" data-main-tab="merc"><span class="em" aria-hidden="true"><img src="img/merc-p.webp" alt="" width="68" height="68"></span>MERCANCÍA</button>
   </nav>
   <section class="notepad" id="notepad" aria-label="Pendientes">
     <div class="np-h">
-      <button type="button" class="np-t" id="npToggle" aria-expanded="true" aria-controls="npList"><svg class="i s car" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span aria-hidden="true">📝</span>Pendientes<span class="n zero" id="npCount">0</span></button>
+      <button type="button" class="np-t" id="npToggle" aria-expanded="true" aria-controls="npList"><svg class="i s car" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><img class="np-img" src="img/notas.webp" alt="" width="76" height="76">Pendientes<span class="n zero" id="npCount">0</span></button>
       <form class="np-add" id="npForm" autocomplete="off"><label class="sr" for="npInput">Nuevo pendiente</label><input class="field" id="npInput" maxlength="200" placeholder="Apunta algo pendiente…"><button class="btn sm" type="submit" aria-label="Añadir pendiente"><svg class="i s" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir</button></form>
     </div>
     <ul class="np-list" id="npList"></ul>
@@ -504,6 +821,7 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
       <button class="btn primary" id="btnAdd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir cuenta</button>
       <input type="file" id="fileInput" accept=".csv,text/csv,text/plain" hidden>
     </div>
+    <div class="cover-art" aria-hidden="true"><img class="art-vinted" src="img/vinted.webp" alt="" width="900" height="900"><img class="art-wallapop" src="img/wallapop.webp" alt="" width="900" height="900" loading="lazy"></div>
   </header>
 
   <section class="kpis" id="kpis" aria-label="Resumen"></section>
@@ -564,6 +882,7 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
       <button class="btn ghost" id="btnDebtBackup" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>Copia de las deudas</button>
       <button class="btn primary" id="btnDebtAdd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir deuda</button>
     </div>
+    <div class="cover-art" aria-hidden="true"><img class="art-deudas" src="img/deudas.webp" alt="" width="900" height="900" loading="lazy"></div>
   </header>
 
   <section class="kpis" id="debtKpis" aria-label="Resumen de deudas"></section>
@@ -605,6 +924,7 @@ button.mrow{color:inherit} button.mrow:hover{background:var(--bg-2)}
       <button class="btn ghost" id="btnMercBackup" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>Copia de la mercancía</button>
       <button class="btn primary" id="btnMercAdd" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar compra</button>
     </div>
+    <div class="cover-art" aria-hidden="true"><img class="art-merc" src="img/merc.webp" alt="" width="900" height="900" loading="lazy"></div>
   </header>
 
   <section class="kpis" id="mercKpis" aria-label="Resumen de mercancía"></section>
@@ -638,6 +958,13 @@ const fmtDate = iso => { if (!iso) return '—'; const [y,m,d] = String(iso).sli
 const fmtDateTime = iso => { try { return new Date(iso).toLocaleString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); } catch { return iso; } };
 const daysSince = iso => { if (!iso) return null; const d = new Date(iso + 'T00:00:00'); return Math.floor((Date.now() - d.getTime()) / 86400000); };
 const newId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/** Descarga normal del navegador (la web publicada en GitHub Pages). */
+const FileSave = { async save({ filename, data }) {
+  const url = URL.createObjectURL(new Blob([data], { type: filename.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.hidden = true;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+} };
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 const small = svg => svg.replace('class="i"', 'class="i s"');
 
@@ -1560,40 +1887,40 @@ function renderKpis() {
   const def = Store.settings.defaultSimCost ?? 500;
   $('#kpis').innerHTML = `
     <article class="kpi hero">
-      <div class="head"><span>Dinero total</span><span class="ico">${ICON.wallet}</span></div>
+      <div class="head"><span>Dinero total</span></div><img class="obj" src="img/dinero.webp" alt="" width="240" height="240">
       <div class="val">${money(t.total)}</div>
       <div class="split" role="img" aria-label="Retirado ${pct}% del total">
         <span class="w" style="width:${t.total ? (t.withdrawn / t.total * 100) : 0}%"></span><span class="av" style="width:${t.total ? (t.available / t.total * 100) : 0}%"></span><span class="p" style="width:${t.total ? (t.pending / t.total * 100) : 0}%"></span>
       </div>
       <div class="legend"><span><i style="background:var(--green)"></i>Retirado ${money(t.withdrawn)}</span><span><i style="background:var(--blue)"></i>Disponible ${money(t.available)}</span><span><i style="background:var(--orange)"></i>Pendiente ${money(t.pending)}</span><span class="c-b">Neto estimado tras SIM: ${money(t.total - t.simCost)}</span></div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Saldo retirado</span><span class="ico g">${ICON.out}</span></div>
+    <article class="kpi k-verde">
+      <div class="head"><span>Saldo retirado</span></div><img class="obj" src="img/retirado.webp" alt="" width="240" height="240">
       <div class="val c-g">${money(t.withdrawn)}</div>
       <div class="sub">${t.total ? `${pct.toLocaleString('es-ES')} % del dinero total` : 'Sin retiradas registradas'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Saldo pendiente</span><span class="ico o">${ICON.clock}</span></div>
+    <article class="kpi k-naranja">
+      <div class="head"><span>Saldo pendiente</span></div><img class="obj" src="img/reloj.webp" alt="" width="240" height="240">
       <div class="val c-o">${money(t.pending)}</div>
       <div class="sub">${t.withPending ? `En ${t.withPending} ${t.withPending === 1 ? 'cuenta' : 'cuentas'}` : 'Nada pendiente de retirar'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Total de cuentas</span><span class="ico b">${ICON.users}</span></div>
+    <article class="kpi k-azul">
+      <div class="head"><span>Total de cuentas</span></div><img class="obj" src="img/cuentas.webp" alt="" width="240" height="240">
       <div class="val">${t.n}</div>
       <div class="sub"><span class="c-g">${t.acc.activa} activas</span>·<span class="c-b">${t.acc.revision} en revisión</span></div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Móviles activos</span><span class="ico g">${ICON.phone}</span></div>
+    <article class="kpi k-rosa">
+      <div class="head"><span>Móviles activos</span></div><img class="obj" src="img/movil.webp" alt="" width="240" height="240">
       <div class="val">${t.mob.activo}</div>
       <div class="sub">de ${t.n} ${t.n === 1 ? 'móvil registrado' : 'móviles registrados'}${t.mob.averiado ? ` · <span class="c-r">${t.mob.averiado} averiado${t.mob.averiado > 1 ? 's' : ''}</span>` : ''}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Cuentas baneadas</span><span class="ico r">${ICON.ban}</span></div>
+    <article class="kpi k-rojo${t.acc.baneada ? '' : ' calma'}">
+      <div class="head"><span>Cuentas baneadas</span></div><img class="obj" src="img/prohibido.webp" alt="" width="240" height="240">
       <div class="val ${t.acc.baneada ? 'c-r' : ''}">${t.acc.baneada}</div>
       <div class="sub">${t.n ? `${Math.round(t.acc.baneada / t.n * 100)} % del total` : 'Sin cuentas todavía'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Coste de SIM</span><span class="ico">${ICON.sim}</span></div>
+    <article class="kpi k-violeta">
+      <div class="head"><span>Coste de SIM</span></div><img class="obj" src="img/sim.webp" alt="" width="240" height="240">
       <div class="val">${money(t.simCost)}</div>
       <div class="sub">${t.simyo} SIM Simyo · ${money(def)} por SIM <button class="link-btn" type="button" data-act="sim-settings">Cambiar</button></div>
     </article>`;
@@ -1615,9 +1942,9 @@ function renderOverview() {
   const rest = all.length - top.length;
   el.innerHTML = `
     <div class="panel chart">
-      <div class="chart-h"><h2>Dinero por cuenta</h2><span>${rest > 0 ? `Las 8 con más dinero de ${all.length}` : 'Retirado y pendiente'}</span></div>
+      <div class="chart-h"><h2>Dinero por cuenta</h2><span>${rest > 0 ? `Las 8 con más dinero de ${all.length}` : 'Retirado, disponible y pendiente'}</span></div>
       ${t.total ? `<ul class="bars">${top.map(a => `<li><button type="button" data-open="${esc(a.id)}" title="${esc(a.name)}">${esc(a.name)}</button>
-        <div class="track" role="img" aria-label="${esc(a.name)}: retirado ${money(a.withdrawn)}, disponible ${money(a.available)}, pendiente ${money(a.pending)}"><span class="w" style="width:${(a.withdrawn || 0) / max * 100}%"></span><span class="av" style="width:${(a.available || 0) / max * 100}%"></span><span class="p" style="width:${(a.pending || 0) / max * 100}%"></span></div>
+        <div class="track" role="img" title="Retirado ${money(a.withdrawn)} · Disponible ${money(a.available)} · Pendiente ${money(a.pending)}" aria-label="${esc(a.name)}: retirado ${money(a.withdrawn)}, disponible ${money(a.available)}, pendiente ${money(a.pending)}"><span class="w" style="width:${(a.withdrawn || 0) / max * 100}%"></span><span class="av" style="width:${(a.available || 0) / max * 100}%"></span><span class="p" style="width:${(a.pending || 0) / max * 100}%"></span></div>
         <span class="amt">${money(totalOf(a))}</span></li>`).join('')}</ul>
         <div class="legend"><span><i style="background:var(--green)"></i>Retirado</span><span><i style="background:var(--blue)"></i>Disponible</span><span><i style="background:var(--orange)"></i>Pendiente</span></div>`
       : '<p class="muted" style="margin:0">Todavía no hay importes registrados. Añádelos al editar cada cuenta.</p>'}
@@ -1735,11 +2062,11 @@ function monthDelta(cur, prev, prevName, upBad) {
 }
 function monthChart(months, sel) {
   const narrow = window.innerWidth < 560, list = months.slice(narrow ? -6 : -12), n = list.length;
-  const W = narrow ? 340 : 640, H = narrow ? 210 : 230, L = narrow ? 40 : 46, R = 8, T = 22, B = 30, ch = H - T - B;
+  const W = narrow ? 340 : 640, H = narrow ? 220 : 330, L = narrow ? 40 : 46, R = 8, T = 22, B = 30, ch = H - T - B;
   const max0 = Math.max(1, ...list.map(g => Math.max(Math.max(0, g.nuevo) + g.alta, g.retirado, g.cobrado)));
   const step = (() => { const raw = max0 / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(x => x * p).find(x => x >= raw); })();
   const max = step * 4, y = v => T + ch - (v / max) * ch;
-  const gw = (W - L - R) / n, bw = Math.min(26, gw * 0.24), gap = Math.max(2, bw * 0.18);
+  const gw = (W - L - R) / n, bw = Math.min(24, gw * 0.24), gap = Math.max(2, bw * 0.18);
   let s = `<svg class="mchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica por mes: dinero nuevo, llegado al disponible y retirado">`;
   for (let i = 0; i <= 4; i++) {
     const v = step * i, yy = y(v);
@@ -1753,17 +2080,18 @@ function monthChart(months, sel) {
       { x: x0 + bw + gap, parts: [[g.cobrado, 'cobrado']], label: g.cobrado },
       { x: x0 + (bw + gap) * 2, parts: [[g.retirado, 'retirado']], label: g.retirado },
     ];
-    s += `<g class="mgroup${on ? ' on' : ''}" data-month="${g.k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${monthName(g.k)}: dinero nuevo ${money(g.nuevo)}, llegó al disponible ${money(g.cobrado)}, retirado ${money(g.retirado)}">`;
+    s += `<g class="mgroup${on ? ' on' : ''}" data-month="${g.k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${monthName(g.k)}: dinero nuevo ${money(g.nuevo)}, llegó al disponible ${money(g.cobrado)}, retirado ${money(g.retirado)}"><title>${monthName(g.k)}\nDinero nuevo: ${money(g.nuevo)}\nLlegó al disponible: ${money(g.cobrado)}\nRetirado: ${money(g.retirado)}</title>`;
     s += `<rect class="hit" x="${L + gw * i + 2}" y="${T - 18}" width="${gw - 4}" height="${ch + 18 + B}" rx="8"/>`;
     for (const b of bars) {
       let acc = 0;
       for (const [v, cls] of b.parts) {
         if (v <= 0) continue;
         const h = Math.max(1.5, (v / max) * ch);
-        s += `<rect class="b-${cls}" x="${b.x}" y="${y(acc + v)}" width="${bw}" height="${h}" rx="2.5"/>`;
+        const r = Math.min(4, bw / 2, h), top = T + ch - (acc / max) * ch - h;
+        s += `<path class="b-${cls}" d="M${b.x} ${top + h}V${top + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${top + h}z"/>`;
         acc += v;
       }
-      if (on && b.label > 0 && n <= 6) s += `<text class="vl" x="${b.x + bw / 2}" y="${y(b.top ?? b.label) - 5}" text-anchor="middle">${shortMoney(b.label)}</text>`;
+      if (on && b.label > 0 && n <= 6 && !narrow) s += `<text class="vl" x="${b.x + bw / 2}" y="${y(b.top ?? b.label) - 5}" text-anchor="middle">${shortMoney(b.label)}</text>`;
     }
     s += `<text class="mx" x="${cx}" y="${H - 10}" text-anchor="middle">${monthName(g.k, true)}${n <= 6 || g.k.endsWith('-01') ? ' ' + g.k.slice(2, 4) : ''}</text></g>`;
   });
@@ -1882,16 +2210,28 @@ const avatar = a => `<span class="avatar t-${ACC[a.accountStatus]?.t || 'n'}" ar
 const phoneTxt = a => UI.showPrivate ? showPhone(a.phone) : maskPhone(a.phone);
 const emailTxt = a => UI.showPrivate ? (a.email || '—') : maskEmail(a.email);
 
+const TINTS = ['#ffdc45', '#ff8fcb', '#5fd6ff', '#c8f03c', '#a78dff', '#ffa27a', '#2fe0bd', '#f3e9d8'];
+const Tint = { key: '', map: new Map() };
+function tintOf(a) {
+  if (a.accountStatus === 'baneada') return 'var(--red)';
+  const key = Store.ns + '|' + [...Store.accounts.keys()].join();
+  if (key !== Tint.key) {
+    Tint.key = key;
+    Tint.map = new Map([...Store.accounts.values()].sort((x, y) => String(x.createdAt || '').localeCompare(String(y.createdAt || '')) || String(x.id).localeCompare(String(y.id))).map((x, i) => [x.id, TINTS[i % TINTS.length]]));
+  }
+  return Tint.map.get(a.id) || TINTS[0];
+}
 function cardHtml(a) {
   const t = ACC[a.accountStatus]?.t || 'n';
   const tot = totalOf(a), miss = missing(a), done = COMPLETE.length - miss.length, pct = Math.round(done / COMPLETE.length * 100);
   const s = SIM[simStatus(a)];
-  return `<article class="acard" data-row="${esc(a.id)}" style="--st:${COLOR[t]}" tabindex="0" aria-label="Cuenta ${esc(a.name)}">
+  return `<article class="acard${a.accountStatus === 'baneada' ? ' baneada' : ''}" data-row="${esc(a.id)}" style="--st:${COLOR[t]};--id:${tintOf(a)}" tabindex="0" aria-label="Cuenta ${esc(a.name)}">
     <div class="ac-top">${avatar(a)}
       <div class="ac-id"><h3 title="${esc(a.name)}">${esc(a.name)}</h3>${a.vintedUser ? `<span class="handle">@${esc(a.vintedUser)}</span>` : `<span class="muted" style="font-size:12.5px">Sin usuario de ${PLAT()}</span>`}</div>
       ${pillSelect(a, 'accountStatus')}</div>
     <div class="ac-money">
       <div><span class="l">Retirado</span><b class="${a.withdrawn ? 'c-g' : 'muted'}">${money(a.withdrawn)}</b></div>
+      <div><span class="l">Disponible</span><b class="${a.available ? 'c-b' : 'muted'}">${money(a.available)}</b></div>
       <div><span class="l">Pendiente</span><b class="${a.pending ? 'c-o' : 'muted'}">${money(a.pending)}</b></div>
       <div class="tot"><span class="l">Total</span><b>${money(tot)}</b></div>
     </div>
@@ -1915,7 +2255,7 @@ function tableHtml(list) {
   const th = (k, label, r) => `<th class="${r ? 'r' : ''} ${UI.sortBy === k ? 'sorted' : ''}" aria-sort="${UI.sortBy === k ? (UI.sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" data-sort="${k}">${label}<span class="arr">${UI.sortBy === k ? (UI.sortDir === 'asc' ? '▲' : '▼') : '▼'}</span></button></th>`;
   return `<div class="table-wrap"><table>
     <thead><tr>${th('name','Cuenta')}<th>SIM / Teléfono</th><th>Estado cuenta</th><th>Estado móvil</th>${th('withdrawn','Retirado',1)}${th('pending','Pendiente',1)}${th('total','Dinero total',1)}<th class="r">Coste SIM</th>${th('registeredAt','Registro')}<th>Notas</th><th class="r"><span class="sr">Acciones</span></th></tr></thead>
-    <tbody>${list.map(a => { const s = SIM[simStatus(a)]; return `<tr data-row="${esc(a.id)}">
+    <tbody>${list.map(a => { const s = SIM[simStatus(a)]; return `<tr data-row="${esc(a.id)}" style="--id:${tintOf(a)}">
       <td class="c-name" data-label="Cuenta"><span class="acc-name" title="${esc(a.name)}">${esc(a.name)}</span>${a.vintedUser ? `<span class="handle" style="font-size:12.5px">@${esc(a.vintedUser)}</span>` : ''}</td>
       <td data-label="SIM / Teléfono"><div class="sim"><span>${a.operator ? `<span class="op">${esc(a.operator)}</span> ` : ''}<span class="dotl t-${s.t}">${esc(s.label)}</span></span><span class="mono" style="color:var(--fg-2)">${esc(phoneTxt(a))}</span></div></td>
       <td data-label="Estado cuenta">${pillSelect(a, 'accountStatus')}</td>
@@ -2420,7 +2760,7 @@ function renderDetail() {
   d.innerHTML = `
     <div class="modal-h"><h2 id="dTitle">Ficha de cuenta</h2><button class="icon-btn sm" type="button" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <div class="modal-b">
-      <div class="d-hero">${avatar(a)}<div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div class="d-hero${a.accountStatus === 'baneada' ? ' baneada' : ''}" style="--id:${tintOf(a)}">${avatar(a)}<div style="min-width:0;display:flex;flex-direction:column;gap:6px">
         <p class="nm">${esc(a.name)}</p>${a.vintedUser ? `<span class="handle">@${esc(a.vintedUser)}</span>` : ''}
         <div class="row" style="gap:6px"><span class="pill-static t-${ACC[a.accountStatus]?.t || 'n'}">Cuenta ${esc((ACC[a.accountStatus]?.label || '').toLowerCase())}</span><span class="pill-static t-${MOB[a.phoneStatus]?.t || 'n'}">Móvil ${esc((MOB[a.phoneStatus]?.label || '').toLowerCase())}</span><span class="pill-static t-${s.t}">SIM ${esc(s.label.toLowerCase())}</span></div></div></div>
       <div class="tabs" role="tablist">${DTABS.map(([k, l, ic]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${small(ic)}${l}</button>`).join('')}</div>
@@ -2564,7 +2904,7 @@ function openExport() {
 async function saveCsv(csv) {
   const filename = `cuentas-${Store.ns || 'vinted'}-${today()}.csv`;
   let dl = null;
-  try { dl = window.claude && await window.claude.use('downloads'); } catch { dl = null; }
+  try { dl = window.claude ? await window.claude.use('downloads') : FileSave; } catch { dl = null; }
   if (dl) {
     try { await dl.save({ filename, data: csv }); closeLayer(); toast('CSV exportado'); return; }
     catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') { toast('Ya hay una descarga pendiente de confirmar', true); return; } }
@@ -2779,7 +3119,7 @@ async function saveBackup(btn) {
   catch { btn.disabled = false; toast('No se pudo preparar la copia. Inténtalo de nuevo.', true); return; }
   const filename = `copia-control-${Store.ns || 'vinted'}-${today()}.json`;
   let dl = null;
-  try { dl = window.claude && await window.claude.use('downloads'); } catch { dl = null; }
+  try { dl = window.claude ? await window.claude.use('downloads') : FileSave; } catch { dl = null; }
   if (dl) {
     try { await dl.save({ filename, data: text }); btn.disabled = false; toast('Copia guardada'); return; }
     catch (e) {
@@ -3071,24 +3411,24 @@ function renderDebtKpis() {
   const pct = t.original ? Math.round(t.paid / t.original * 1000) / 10 : 0;
   const people = t.people.size;
   $('#debtKpis').innerHTML = `
-    <article class="kpi">
-      <div class="head"><span>Total pendiente de cobrar</span><span class="ico o">${ICON.clock}</span></div>
+    <article class="kpi k-naranja">
+      <div class="head"><span>Total pendiente de cobrar</span></div><img class="obj" src="img/reloj.webp" alt="" width="240" height="240">
       <div class="val c-o">${money(t.pending)}</div>
       <div class="split" role="img" aria-label="Recuperado ${pct}% de lo prestado"><span class="w" style="width:${t.original ? t.paid / t.original * 100 : 0}%"></span><span class="p" style="width:${t.original ? t.pending / t.original * 100 : 0}%"></span></div>
       <div class="sub">${t.open ? `En ${t.open} ${t.open === 1 ? 'deuda sin saldar' : 'deudas sin saldar'}` : 'Nadie te debe nada'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Personas que te deben</span><span class="ico b">${ICON.users}</span></div>
+    <article class="kpi k-azul">
+      <div class="head"><span>Personas que te deben</span></div><img class="obj" src="img/personas.webp" alt="" width="240" height="240">
       <div class="val">${people}</div>
       <div class="sub">${t.n ? `${t.n} ${t.n === 1 ? 'deuda registrada' : 'deudas registradas'}` : 'Sin deudas todavía'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Total recuperado</span><span class="ico g">${ICON.wallet}</span></div>
+    <article class="kpi k-verde">
+      <div class="head"><span>Total recuperado</span></div><img class="obj" src="img/monedas.webp" alt="" width="240" height="240">
       <div class="val c-g">${money(t.paid)}</div>
       <div class="sub">${t.original ? `${pct.toLocaleString('es-ES')} % de ${money(t.original)} prestados` : 'Sin pagos registrados'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Deudas vencidas</span><span class="ico r">${CAL}</span></div>
+    <article class="kpi k-rojo${t.overdue ? '' : ' calma'}">
+      <div class="head"><span>Deudas vencidas</span></div><img class="obj" src="img/calendario.webp" alt="" width="240" height="240">
       <div class="val ${t.overdue ? 'c-r' : ''}">${t.overdue}</div>
       <div class="sub">${t.overdue ? `${money(t.overdueAmt)} fuera de plazo <button class="link-btn" type="button" data-dk="vencida">Ver</button>` : 'Ninguna fuera de plazo'}</div>
     </article>`;
@@ -3293,7 +3633,7 @@ function renderDebtDetail() {
   el.innerHTML = `
     <div class="modal-h"><h2 id="ddT">Ficha de deuda</h2><button class="icon-btn sm" type="button" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <div class="modal-b">
-      <div class="d-hero">${debtAvatar(d, s)}<div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div class="d-hero" style="--st:${COLOR[st.t]}">${debtAvatar(d, s)}<div style="min-width:0;display:flex;flex-direction:column;gap:6px">
         <p class="nm">${esc(d.name)}</p>${d.reason ? `<span style="color:var(--fg-2)">${esc(d.reason)}</span>` : ''}
         <div class="row" style="gap:6px"><span class="pill-static t-${st.t}">${st.label}</span></div></div></div>
       <div class="figs">
@@ -3391,7 +3731,7 @@ async function saveDebtBackup(btn) {
   const text = JSON.stringify({ app: 'vinted-control-debts', format: 1, exportedAt: new Date().toISOString(), debts: [...Debts.items.values()] }, null, 2);
   const filename = `copia-deudas-${today()}.json`;
   let dl = null;
-  try { dl = window.claude && await window.claude.use('downloads'); } catch { dl = null; }
+  try { dl = window.claude ? await window.claude.use('downloads') : FileSave; } catch { dl = null; }
   if (dl) {
     try { await dl.save({ filename, data: text }); btn.disabled = false; toast('Copia guardada'); return; }
     catch (e) {
@@ -3502,6 +3842,7 @@ function applyPlatform() {
   $('#q').placeholder = `Buscar por cuenta, usuario de ${p}, correo o teléfono`;
 }
 function showTab(t, focus) {
+  document.documentElement.dataset.seccion = t;
   const view = TAB_VIEW[t] || 'vinted';
   for (const v of ['vinted', 'deudas', 'merc']) $('#view-' + v).hidden = view !== v;
   $$('[data-main-tab]').forEach(b => { const on = b.dataset.mainTab === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
@@ -3647,23 +3988,23 @@ function renderMercKpis() {
   const t = mercTotals(mercRows());
   const pct = t.total ? Math.round(t.recovered / t.total * 1000) / 10 : 0;
   $('#mercKpis').innerHTML = `
-    <article class="kpi">
-      <div class="head"><span>Stock pendiente de vender</span><span class="ico b">${BOX}</span></div>
+    <article class="kpi k-azul">
+      <div class="head"><span>Stock pendiente de vender</span></div><img class="obj" src="img/cajas.webp" alt="" width="240" height="240">
       <div class="val c-b">${t.left} <span class="muted" style="font-size:.55em">uds</span></div>
       <div class="sub">${t.units ? `${t.sold} vendidas de ${t.units} compradas` : 'Sin compras todavía'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Deuda con proveedores</span><span class="ico o">${ICON.clock}</span></div>
+    <article class="kpi k-naranja">
+      <div class="head"><span>Deuda con proveedores</span></div><img class="obj" src="img/recibo.webp" alt="" width="240" height="240">
       <div class="val c-o">${money(t.debt)}</div>
       <div class="sub">${t.total ? `${money(t.paid)} pagados de ${money(t.total)}` : 'Sin deuda registrada'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Recuperado con ventas</span><span class="ico g">${ICON.wallet}</span></div>
+    <article class="kpi k-verde">
+      <div class="head"><span>Recuperado con ventas</span></div><img class="obj" src="img/monedas.webp" alt="" width="240" height="240">
       <div class="val c-g">${money(t.recovered)}</div>
       <div class="sub">${t.total ? `${pct.toLocaleString('es-ES')} % de ${money(t.total)} comprados` : 'Sin ventas registradas'}</div>
     </article>
-    <article class="kpi">
-      <div class="head"><span>Pendiente de recuperar</span><span class="ico r">${ICON.euro}</span></div>
+    <article class="kpi k-rosa">
+      <div class="head"><span>Pendiente de recuperar</span></div><img class="obj" src="img/reloj.webp" alt="" width="240" height="240">
       <div class="val">${money(t.toRecover)}</div>
       <div class="sub">Lo que aún falta por cobrar de las compras</div>
     </article>`;
@@ -3928,7 +4269,7 @@ function renderMercDetail() {
   el.innerHTML = `
     <div class="modal-h"><h2 id="mdT">Ficha de la compra</h2><button class="icon-btn sm" type="button" data-close aria-label="Cerrar">${ICON.x}</button></div>
     <div class="modal-b">
-      <div class="d-hero"><span class="avatar t-${st.t}" aria-hidden="true">${esc(initials(p.name))}</span><div style="min-width:0;display:flex;flex-direction:column;gap:6px">
+      <div class="d-hero" style="--st:${COLOR[st.t]}"><span class="avatar t-${st.t}" aria-hidden="true">${esc(initials(p.name))}</span><div style="min-width:0;display:flex;flex-direction:column;gap:6px">
         <p class="nm">${esc(p.name)}</p>${p.supplier ? `<span style="color:var(--fg-2)">${esc(p.supplier)}</span>` : ''}
         <div class="row" style="gap:6px"><span class="pill-static t-${st.t}">${st.label}</span></div></div></div>
       <div class="figs">
@@ -4038,7 +4379,7 @@ async function saveMercBackup(btn) {
   }, null, 2);
   const filename = `copia-mercancia-${today()}.json`;
   let dl = null;
-  try { dl = window.claude && await window.claude.use('downloads'); } catch { dl = null; }
+  try { dl = window.claude ? await window.claude.use('downloads') : FileSave; } catch { dl = null; }
   if (dl) {
     try { await dl.save({ filename, data: text }); btn.disabled = false; toast('Copia guardada'); return; }
     catch (e) {
